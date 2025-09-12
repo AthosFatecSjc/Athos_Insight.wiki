@@ -1,29 +1,5 @@
 # 📖 Wiki - Fluxo DevOps
 
-## 📑 Sumário
-
-* [[🔎 Visão Geral](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-vis%C3%A3o-geral)](#-visão-geral)
-* [[📝 Backlog e Desenvolvimento](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-backlog-e-desenvolvimento)](#-backlog-e-desenvolvimento)
-
-  * [[📂 Product Backlog](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-product-backlog)](#-product-backlog)
-  * [[🚀 Sprint Backlog](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-sprint-backlog)](#-sprint-backlog)
-  * [[🔀 Controle de Versão](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-controle-de-vers%C3%A3o)](#-controle-de-versão)
-* [[⚙️ Integração Contínua (CI/CD)](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#%EF%B8%8F-integra%C3%A7%C3%A3o-cont%C3%ADnua-cicd)](#️-integração-contínua-cicd)
-
-  * [[🔧 CI](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-ci)](#-ci)
-  * [[📦 Deploy Automático](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-deploy-autom%C3%A1tico)](#-deploy-automático)
-  * [[🧪 Testes](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-testes)](#-testes)
-  * [[✅ QA](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-qa)](#-qa)
-* [[🛠️ Operações e Suporte](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#%EF%B8%8F-opera%C3%A7%C3%B5es-e-suporte)](#️-operações-e-suporte)
-
-  * [[🗄️ Banco de Dados (BD)](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#%EF%B8%8F-banco-de-dados-bd)](#️-banco-de-dados-bd)
-  * [[📊 Monitoramento](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-monitoramento)](#-monitoramento)
-* [[📚 Documentação](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-documenta%C3%A7%C3%A3o)](#-documentação)
-
-  * [[📄 Docs](https://chatgpt.com/c/68c395de-be8c-8327-a552-5fc6bd3db577#-docs)](#-docs)
-
----
-
 ## 🔎 Visão Geral
 
 Este repositório segue um fluxo inspirado no conceito de que **Desenvolvimento != DevOps**.
