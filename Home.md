@@ -26,15 +26,7 @@ Fluxo geral:
 * Planejamento por sprint.
 * Exemplo de itens: Task 1, Task 2, Task 3.
 
-### 🔀 Controle de Versão
-
-* Padrão de branches:
-
-  * `feature/*`
-  * `bugfix/*`
-  * `release/*`
-* Padrão de commits.
-* Pull Requests e code review.
+### 🔀 [Controle de Versão](https://github.com/AthosFatecSjc/Athos/wiki/%F0%9F%94%80-Controle-de-Vers%C3%A3o)
 
 ---
 
