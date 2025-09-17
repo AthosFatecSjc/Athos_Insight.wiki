@@ -1,7 +1,3 @@
-Você precisa de uma documentação técnica para registrar o seu processo de implementação do deploy automático. Ótimo\! Isso é fundamental em qualquer projeto de DevOps.
-
-A seguir, apresento um template de documentação técnica que você pode usar e adaptar. Ele é projetado para ser claro, conciso e completo, ideal para ser compartilhado com a sua equipe ou com seu professor.
-
 -----
 
 ### Título do Projeto: Implementação de Pipeline de CI/CD para [Nome da Aplicação]
@@ -107,4 +103,3 @@ jobs:
 
 -----
 
-Com este modelo, você pode preencher os campos com os dados do seu projeto, e terá uma documentação técnica completa e profissional para a sua tarefa.
