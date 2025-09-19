@@ -173,9 +173,5 @@ jobs:
 
 ---
 
-👉 Agora você tem:
-
 * **Dev local:** roda com `docker-compose up`.
 * **Produção:** só atualiza com release/tag → menos risco de quebrar.
-
-Quer que eu já prepare o **docker-compose.yml com dois perfis (`dev` e `prod`)** para encaixar direitinho nesse modelo?
