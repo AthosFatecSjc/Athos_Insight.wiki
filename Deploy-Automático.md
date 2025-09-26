@@ -38,7 +38,7 @@ A automação foi construída utilizando as seguintes ferramentas:
   * **Ambiente:** Docker (containers para Django e PostgreSQL).
   * **Detalhes:**
 
-    * Aplicação rodando em **Python 3.10+**
+    * Aplicação rodando em **Python 3.11+**
     * Banco de dados **PostgreSQL 13+**
 
 * **Tecnologias de Empacotamento**
@@ -54,7 +54,7 @@ O pipeline segue duas etapas principais:
 
 #### 🔹 Etapa 1 – Integração Contínua (CI)
 
-Disparada a cada **push na branch `main`**:
+Disparada a cada **push na branch `realease`**:
 
 1. **Build**
 
@@ -157,21 +157,79 @@ jobs:
 
 ---
 
-### 5. Contribuições e Manutenção
+## 🔍 Plano de Testes para RNFs no Deploy Automático
 
-* **Ponto de Contato:** \[Seu nome/e-mail]
+### ✅ **RNF01 – Escalabilidade e Performance**
 
-* **Instruções de Manutenção:**
+* **O que medir:** tempo de resposta, throughput (req/s), consumo de CPU/memória sob carga.
 
-  * Atualizar `requirements.txt` quando novas libs forem adicionadas.
-  * Revisar `docker-compose.yml` ao incluir serviços (Redis, Celery etc).
-  * Criar **releases/tags** no GitHub para controlar quando publicar em produção.
+* **Ferramentas:**
+  * [[k6](https://k6.io/)](https://k6.io/) (leve, fácil de integrar em CI/CD).
+  * Locust (Python, mais flexível).
 
-* **Monitoramento:**
-
-  * O status do pipeline pode ser acompanhado em **GitHub Actions → aba "Actions"**.
+* **Automação no pipeline:**
+  * Criar um job `performance-test` que roda `k6 run script.js` simulando cargas progressivas (15, 2000, 10000 usuários).
+  * Definir thresholds no script (`http_req_duration < 2000` para garantir tempo de resposta < 2s).
+  * Se os thresholds falharem, o deploy é bloqueado.
 
 ---
 
-* **Dev local:** roda com `docker-compose up`.
-* **Produção:** só atualiza com release/tag → menos risco de quebrar.
+### ✅ **RNF02 – Disponibilidade (99%)**
+
+* **O que medir:** uptime do serviço.
+
+* **Como automatizar:**
+  * No CI/CD você não mede 99% (isso é SLO/SLA), mas pode garantir que:
+    * Health check (`/health`) esteja respondendo após o deploy.
+    * Teste de smoke automático após cada deploy validando que API e banco estão acessíveis.
+
+* **Ferramentas:**
+  * `pytest` com requests para healthcheck.
+
+
+---
+
+### ✅ **RNF03 – Flexibilidade para novos endpoints**
+
+* **O que validar:** arquitetura desacoplada, modular, facilidade de expansão.
+
+* **Como automatizar:**
+  * Análise estática de código (SonarQube, pylint, flake8).
+  * Validar cobertura de testes (pytest + coverage).
+  * Se houver novos endpoints no Django, garantir que testes unitários de API sejam obrigatórios.
+
+* **Automação no pipeline:**
+  * Job de `lint + static analysis`.
+  * Job de `unit tests + coverage > 80%`.
+
+---
+
+### ✅ **RNF04 – Usabilidade e Responsividade**
+
+* **O que validar:** UI responsiva, intuitiva.
+
+* **Automatização parcial:**
+  * Testes automatizados com [[Playwright](https://playwright.dev/)](https://playwright.dev/) ou [[Cypress](https://www.cypress.io/)](https://www.cypress.io/) em diferentes viewports (desktop, tablet, mobile).
+  * Validar se elementos principais aparecem e não quebram layout.
+
+* **Automação no pipeline:**
+  * Job `ui-tests` que roda Cypress/Playwright em headless mode.
+  * Pode usar [[Percy](https://percy.io/)](https://percy.io/) ou [[Applitools](https://applitools.com/)](https://applitools.com/) para teste visual automatizado.
+
+---
+
+### ✅ **RNF05 – Segurança e Autenticação**
+
+* **O que validar:** token JWT, criptografia de dados sensíveis.
+
+* **Automatização no pipeline:**
+  * Teste automatizado de login → verificar se retorna token válido.
+  * Rodar scanner de vulnerabilidades:
+    * [[Bandit](https://bandit.readthedocs.io/en/latest/)](https://bandit.readthedocs.io/en/latest/) (segurança em Python).
+    * [[OWASP ZAP CLI](https://www.zaproxy.org/docs/desktop/addons/automation-framework/)](https://www.zaproxy.org/docs/desktop/addons/automation-framework/) (testes básicos de segurança).
+  * Garantir que variáveis sensíveis estão em `.env` (checagem de secrets hardcoded com [[truffleHog](https://github.com/trufflesecurity/trufflehog)](https://github.com/trufflesecurity/trufflehog)).
+
+---
+
+
+
