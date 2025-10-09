@@ -272,3 +272,107 @@ Este documento consolida os testes realizados e os próximos planejados, mostran
   - Ajuste do pool de conexões do banco.  
 
 ---
+
+# 📊 Relatório Técnico de Desempenho — Testes de Carga Locust + Docker Stack
+
+## 🧩 Contexto
+
+Foram conduzidos testes progressivos de carga com **Locust** simulando usuários concorrentes acessando endpoints de relatórios (`/relatorios/`, `/atividade/`, `/comparacao/`, `/produtividade`) da aplicação Django com Gunicorn.  
+O objetivo foi **avaliar o comportamento da aplicação sob diferentes níveis de concorrência**, identificando pontos de saturação e gargalos para definir o plano de escalabilidade.
+
+---
+
+## ⚙️ Configuração Geral
+
+| Recurso | Configuração |
+|----------|---------------|
+| **App** | Django + Gunicorn (Docker Swarm) |
+| **Banco OLTP** | PostgreSQL (entidade-relacionamento) |
+| **Banco OLAP** | Snowflake (planejado para ETL diário) |
+| **Testes** | Locust em container dedicado |
+| **Métrica principal** | Latência média, p95, CPU App, CPU DB |
+| **Ramp-up médio** | 10–120s (progressivo por estágio) |
+
+---
+
+## 📈 Resultados Consolidados
+
+| Teste | Usuários / Ramp-up | CPUs / Workers | CPU App (%) | CPU DB (%) | Latência Média (ms) | p95 (ms) | Falhas | Observações |
+|------|--------------------|----------------|--------------|-------------|---------------------|----------|---------|-------------|
+| 🟢 **T1** | 15 / 10s | 1 / 1 | 21% | 9% | 200–600 | 1100 | 0 | Estável. Nenhum gargalo. Base de performance. |
+| 🟡 **T2** | 30 / 20s | 1 / 3 | 88% | 33% | 100–630 | 1400 | 0 | CPU próxima do limite, início de gargalo leve. |
+| 🟠 **T3** | 50 / 30s | 2 / 5 | 165% | 63% | 400–600 | 2700 | 83 | Saturação parcial, picos CPU, mas DB ainda leve. |
+| 🟠 **T4** | 100 / 40s | 2 / 7 | 203% | 72% | 1200 | 4000 | 149 | Gargalo perceptível, filas no Gunicorn. |
+| 🔴 **T5** | 300–500 / 60–90s | 3 / 11 | 304% | 96% | 3800 | 20000 | 282 | Saturação total — CPU App e DB no limite. |
+| 🔴 **T6** | 1500–2000 / 120s | 4 / 15 | 310% | 99% | 19000 | 100000 | 900 | Colapso de latência e falhas. Fila interna estourando. |
+
+---
+
+## 🔍 Análise Técnica
+
+### 🔸 1. Escalabilidade e saturação
+
+| Componente | Tendência observada | Limite atingido |
+|-------------|---------------------|-----------------|
+| **App (Gunicorn)** | CPU cresce linearmente com usuários; latência sobe exponencialmente após 100 usuários. | Saturação em ~200% CPU. |
+| **Banco PostgreSQL** | Mantém estabilidade até ~60% carga, depois acompanha o App. | Saturação próxima de 100% no Teste 5. |
+| **Rede e memória** | Estáveis. Nenhum limite de memória atingido. | Sem impacto relevante. |
+
+### 🔸 2. Padrão de resposta
+
+- Até **50 usuários**, a aplicação se mantém **responsiva (p95 < 2,7s)**.  
+- A partir de **100 usuários**, começam **filas internas no Gunicorn**, aumento de **latência média >1s** e consumo elevado de CPU.  
+- Em **300+ usuários**, há **fila excessiva e falhas HTTP**.  
+- Em **2000 usuários**, a **latência ultrapassa 90 segundos**, e o **throughput cai** drasticamente.
+
+---
+
+## 📊 Interpretação Visual (resumo de evolução)
+
+| Métrica / Teste | 15u | 30u | 50u | 100u | 500u | 2000u |
+|------------------|-----|-----|-----|------|------|-------|
+| CPU App (%) | 21 | 88 | 165 | 203 | 304 | 310 |
+| CPU DB (%) | 9 | 33 | 63 | 72 | 96 | 99 |
+| Latência média (ms) | 200 | 100 | 600 | 1200 | 3800 | 19000 |
+| Falhas | 0 | 0 | 83 | 149 | 282 | 900 |
+
+---
+
+## ⚠️ Gargalos Identificados
+
+| Tipo | Descrição | Impacto | Solução proposta |
+|------|------------|----------|------------------|
+| **CPU-bound (Gunicorn)** | Workers sincronizados saturam o núcleo lógico. | Atrasos nas respostas sob alta carga. | Aumentar número de CPUs, usar **async workers** (gevent/uvicorn). |
+| **Fila Gunicorn** | Requests bloqueados aguardando worker livre. | Latência exponencial. | Ativar **`--max-requests`** e **`--timeout`** adequados. |
+| **PostgreSQL saturando** | Acompanhando volume do App após 300u. | Resposta lenta, fila de query. | Cachear queries de leitura (Redis). |
+| **Carga homogênea** | Todos endpoints em GET síncronos. | Falta de priorização. | Adotar **pool de conexões** e otimizar relatórios pesados. |
+
+---
+
+## 💡 Plano de Ação — Próximo Ciclo de Teste
+
+### 🎯 **Objetivo:** Eliminar gargalos e validar estabilidade até 500 usuários (meta intermediária).
+
+| Etapa | Ajuste proposto | Justificativa técnica |
+|-------|------------------|------------------------|
+| ✅ 1 | Alterar Gunicorn para **gevent** (assíncrono) | Permite múltiplas requisições simultâneas por worker. |
+| ✅ 2 | Definir **`--workers 2 × CPU + 1`** | Melhor aproveitamento de núcleos físicos. |
+| ✅ 3 | Adicionar **Redis cache** para relatórios | Reduz uso de CPU/DB em endpoints de leitura. |
+| ✅ 4 | Configurar **pgBouncer / pool de conexões** | Evita overhead de conexão em picos. |
+| ✅ 5 | Ativar **APM (Elastic / New Relic)** | Monitorar threads e gargalos de ORM. |
+| ✅ 6 | Executar **Teste Final (T7)** — 500 usuários, 3 CPUs / async workers | Verificar se latência e CPU se mantêm estáveis (<70% e p95 < 3s). |
+
+---
+
+## 📘 Conclusão
+
+O sistema apresentou **comportamento previsível e coerente** com uma arquitetura síncrona limitada por CPU.  
+Até 50 usuários, mantém-se estável; acima disso, **Gunicorn e PostgreSQL se tornam gargalos**.  
+
+O plano de mitigação via **workers assíncronos, cache e pooling** deve restaurar estabilidade até 500 usuários e servir de base para escalar progressivamente até 2000 e 10000 usuários, conforme a previsão de crescimento.
+
+---
+
+**Próximo passo sugerido:**  
+➡️ Executar **Teste Final (T7)** com **gevent workers**, 3 CPUs, 10–12 workers e 500 usuários.  
+Registrar novamente CPU, latência e erros — o objetivo será comprovar a **eliminação de gargalos** antes de partir para o ambiente com bancos OLAP e ETL ativo.
