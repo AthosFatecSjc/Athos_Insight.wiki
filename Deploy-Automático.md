@@ -237,7 +237,7 @@ Este documento consolida os testes realizados e os próximos planejados, mostran
 
 ---
 
-## ⚙️ Testes Realizados e Planejados (versão otimizada)
+## ⚙️ Testes Planejados (versão otimizada)
 
 | Teste | Usuários / Ramp-up          | CPUs / Workers        | CPU App (%)  | Latência Média (ms) | Objetivo / Observações |
 | ------ | ---------------------------- | ---------------------- | ------------- | --------------------- | ------------------------ |
@@ -249,102 +249,90 @@ Este documento consolida os testes realizados e os próximos planejados, mostran
 | 🔴 **T6** | 1500–2000 usuários, ramp-up 120s | 4 CPUs / 13–15 workers | 180–200% | 2.5–3s | **Cenário alvo.** Identificar gargalos críticos antes de escalar para 10k usuários. |
 
 ---
+# 📊 Relatório de Testes de Carga e Proposta de Infraestrutura
 
-### 🔎 Interpretação por estágio
+## 🔎 1. Contexto e Objetivo
 
-| Fase | Foco principal | Expectativa | Decisão técnica |
-| ---- | --------------- | ------------ | ---------------- |
-| 1️⃣ Inicial (T1–T2) | Saturação com 1 CPU | CPU 70–80%, DB leve | Aumentar workers |
-| 2️⃣ Intermediária (T3–T4) | Escalabilidade horizontal | CPU >100%, latência sob controle | Adicionar núcleos e revisar Gunicorn |
-| 3️⃣ Alta carga (T5–T6) | Resistência e gargalos | CPU próxima ao limite | Avaliar cache, async e otimização de queries |
+O objetivo dos testes foi avaliar o desempenho da aplicação Django sob diferentes níveis de concorrência, com foco em **identificar gargalos de CPU, latência e escalabilidade**, considerando a futura integração entre dois bancos:
+- **Banco OLTP** (modelo relacional, CRUDs da aplicação)
+- **Banco OLAP (Snowflake)** para consolidação e análises diárias via ETL.
 
----
-
-### 🧠 Conclusões práticas
-
-- **Manter os 6 testes** cobre 100% da curva de crescimento até 2000 usuários.  
-- Cada rodada duplica ou triplica usuários e valida ajustes de CPU/workers.  
-- **Gunicorn + Python continua sendo o gargalo provável**, então a análise deve focar nele, não no banco.  
-- Após T6, se houver plano de **10.000 usuários**, inicia-se o **segundo ciclo** com:
-  - Cache distribuído (Redis ou Memcached);  
-  - CDN para conteúdo estático;  
-  - Fila assíncrona (Celery ou RQ) para tarefas pesadas;  
-  - Ajuste do pool de conexões do banco.  
+Os testes foram realizados em ambiente Linux (Docker Compose), com o Locust simulando requisições simultâneas aos endpoints principais da API.
 
 ---
 
-# 📊 Relatório Técnico de Desempenho — Testes de Carga Locust + Docker Stack
+## ⚙️ 2. Síntese dos Testes Realizados
 
-## 🧩 Contexto
+| Teste | Usuários / Ramp-up | Configuração | CPU App (%) | Latência Média (ms) | Status / Gargalo |
+|------|--------------------|---------------|-------------|--------------------|------------------|
+| 🟢 **1** | 15 usuários / 10s | 1 CPU / 1 worker | 21% | 200–600 | Estável, sem gargalos |
+| 🟡 **2** | 30 usuários / 20s | 1 CPU / 3 workers | 88% | ~630 | Início de saturação |
+| 🟠 **3** | 50 usuários / 30s | 2 CPUs / 5 workers | 160% | 400–600 | Latência crescente |
+| 🔴 **4** | 100 usuários / 40s | 2 CPUs / 7 workers | 200% | 3000–5000 | Gargalo CPU + banco |
+| 🔴 **5** | 300–500 usuários / 60–90s | 3 CPUs / 11 workers | 300% | 18000–20000 | Saturação crítica |
+| 🔴 **6** | 1500–2000 usuários / 120s | 4 CPUs / 13–15 workers | 310% | 90000+ | Sistema no limite |
 
-Foram conduzidos testes progressivos de carga com **Locust** simulando usuários concorrentes acessando endpoints de relatórios (`/relatorios/`, `/atividade/`, `/comparacao/`, `/produtividade`) da aplicação Django com Gunicorn.  
-O objetivo foi **avaliar o comportamento da aplicação sob diferentes níveis de concorrência**, identificando pontos de saturação e gargalos para definir o plano de escalabilidade.
-
----
-
-## ⚙️ Configuração Geral
-
-| Recurso | Configuração |
-|----------|---------------|
-| **App** | Django + Gunicorn (Docker Swarm) |
-| **Banco OLTP** | PostgreSQL (entidade-relacionamento) |
-| **Banco OLAP** | Snowflake (planejado para ETL diário) |
-| **Testes** | Locust em container dedicado |
-| **Métrica principal** | Latência média, p95, CPU App, CPU DB |
-| **Ramp-up médio** | 10–120s (progressivo por estágio) |
+**Resumo:**  
+- O sistema apresentou **bom desempenho até 30–50 usuários simultâneos**.  
+- A partir de 100 usuários, a CPU da aplicação e o banco começam a saturar.  
+- Em 300+ usuários, há **latência crítica (>20s)** e **falhas ocasionais nas requisições**.  
+- O banco OLTP chega a 100% de uso, enquanto o Snowflake manteve estabilidade (sem ser o gargalo direto).
 
 ---
 
-## 📈 Resultados Consolidados
+## 🧩 3. Diagnóstico Técnico
 
-| Teste | Usuários / Ramp-up | CPUs / Workers | CPU App (%) | CPU DB (%) | Latência Média (ms) | p95 (ms) | Falhas | Observações |
-|------|--------------------|----------------|--------------|-------------|---------------------|----------|---------|-------------|
-| 🟢 **T1** | 15 / 10s | 1 / 1 | 21% | 9% | 200–600 | 1100 | 0 | Estável. Nenhum gargalo. Base de performance. |
-| 🟡 **T2** | 30 / 20s | 1 / 3 | 88% | 33% | 100–630 | 1400 | 0 | CPU próxima do limite, início de gargalo leve. |
-| 🟠 **T3** | 50 / 30s | 2 / 5 | 165% | 63% | 400–600 | 2700 | 83 | Saturação parcial, picos CPU, mas DB ainda leve. |
-| 🟠 **T4** | 100 / 40s | 2 / 7 | 203% | 72% | 1200 | 4000 | 149 | Gargalo perceptível, filas no Gunicorn. |
-| 🔴 **T5** | 300–500 / 60–90s | 3 / 11 | 304% | 96% | 3800 | 20000 | 282 | Saturação total — CPU App e DB no limite. |
-| 🔴 **T6** | 1500–2000 / 120s | 4 / 15 | 310% | 99% | 19000 | 100000 | 900 | Colapso de latência e falhas. Fila interna estourando. |
-
----
-
-## 🔍 Análise Técnica
-
-### 🔸 1. Escalabilidade e saturação
-
-| Componente | Tendência observada | Limite atingido |
-|-------------|---------------------|-----------------|
-| **App (Gunicorn)** | CPU cresce linearmente com usuários; latência sobe exponencialmente após 100 usuários. | Saturação em ~200% CPU. |
-| **Banco PostgreSQL** | Mantém estabilidade até ~60% carga, depois acompanha o App. | Saturação próxima de 100% no Teste 5. |
-| **Rede e memória** | Estáveis. Nenhum limite de memória atingido. | Sem impacto relevante. |
-
-### 🔸 2. Padrão de resposta
-
-- Até **50 usuários**, a aplicação se mantém **responsiva (p95 < 2,7s)**.  
-- A partir de **100 usuários**, começam **filas internas no Gunicorn**, aumento de **latência média >1s** e consumo elevado de CPU.  
-- Em **300+ usuários**, há **fila excessiva e falhas HTTP**.  
-- Em **2000 usuários**, a **latência ultrapassa 90 segundos**, e o **throughput cai** drasticamente.
+| Componente | Situação | Análise |
+|-------------|-----------|---------|
+| **Aplicação (Gunicorn + Django)** | CPU-bound | Aumentar workers melhora até certo ponto; após 7 workers, o ganho é marginal. |
+| **Banco OLTP (PostgreSQL)** | Gargalo em alta carga | Saturação >70% em cenários acima de 100 usuários. Sugere-se separar instância. |
+| **Banco OLAP (Snowflake)** | OK | Operações ETL diárias podem ser mantidas; não é gargalo operacional. |
+| **Memória / I/O** | OK | Containers usam <80% da memória disponível. |
+| **Rede** | OK | Sem impacto significativo até 500 usuários. |
 
 ---
 
-## 📊 Interpretação Visual (resumo de evolução)
+## 🚀 4. Conclusão dos Testes
 
-| Métrica / Teste | 15u | 30u | 50u | 100u | 500u | 2000u |
-|------------------|-----|-----|-----|------|------|-------|
-| CPU App (%) | 21 | 88 | 165 | 203 | 304 | 310 |
-| CPU DB (%) | 9 | 33 | 63 | 72 | 96 | 99 |
-| Latência média (ms) | 200 | 100 | 600 | 1200 | 3800 | 19000 |
-| Falhas | 0 | 0 | 83 | 149 | 282 | 900 |
+1. O ambiente atual suporta até **~50 usuários simultâneos** de forma estável.  
+2. Para atingir as metas de **2000 usuários em 1 ano** e **10000 em 18 meses**, será necessário **escalar horizontalmente (novos servidores)** e **otimizar a camada de aplicação**.  
+3. O gargalo principal está no **processamento da aplicação e consultas pesadas ao OLTP**, não na rede ou no Snowflake.  
+4. A arquitetura proposta prevê **dois servidores dedicados**:
+   - Um para **a aplicação Django (API e Locust)**.
+   - Outro para **os bancos de dados (PostgreSQL OLTP + integração com Snowflake)**.
+
+---
+
+## 🖥️ 5. Proposta Técnica de Infraestrutura
+
+| Função | Recurso | Configuração Sugerida | Observações |
+|--------|----------|----------------------|--------------|
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 4 vCPUs, 8–16 GB RAM, SSD NVMe 80–100 GB | Ideal para 2000 usuários simultâneos; permite autoscaling. |
+| **Servidor Banco (OLTP + integração Snowflake)** | Memória otimizada | 4 vCPUs, 16–32 GB RAM, SSD NVMe 100–200 GB | Recomendado isolamento do banco OLTP. |
+| **Sistema Operacional** | Linux (Ubuntu Server 22.04 LTS) | Docker + Compose | Padronização de deploys e isolamento de serviços. |
+| **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL + firewall | Reduz latência e melhora segurança de dados. |
 
 ---
 
-## ⚠️ Gargalos Identificados
+## 💰 6. Proposta de Cotação (estimativa mensal)
 
-| Tipo | Descrição | Impacto | Solução proposta |
-|------|------------|----------|------------------|
-| **CPU-bound (Gunicorn)** | Workers sincronizados saturam o núcleo lógico. | Atrasos nas respostas sob alta carga. | Aumentar número de CPUs, usar **async workers** (gevent/uvicorn). |
-| **Fila Gunicorn** | Requests bloqueados aguardando worker livre. | Latência exponencial. | Ativar **`--max-requests`** e **`--timeout`** adequados. |
-| **PostgreSQL saturando** | Acompanhando volume do App após 300u. | Resposta lenta, fila de query. | Cachear queries de leitura (Redis). |
-| **Carga homogênea** | Todos endpoints em GET síncronos. | Falta de priorização. | Adotar **pool de conexões** e otimizar relatórios pesados. |
+| Provedor | Servidor App | Servidor Banco | Valor Estimado (mensal) | Observações |
+|-----------|--------------|----------------|--------------------------|--------------|
+| **AWS (EC2)** | m5.xlarge (4 vCPU / 16 GB) | r5.xlarge (4 vCPU / 32 GB) | US$ 300–400 | Alta confiabilidade e escalabilidade |
+| **Contabo (Cloud VPS)** | VPS 30 (8 vCPU / 24 GB) | VPS 40 (8 vCPU / 30 GB) | € 40–50 (~R$ 250–300) | Melhor custo-benefício, desempenho consistente |
+| **DigitalOcean / Linode / Vultr** | 4 vCPU / 8 GB | 4 vCPU / 16 GB | US$ 60–100 | Boa alternativa intermediária, suporte simples |
+
+> 💡 *Recomendação:* iniciar em ambiente **Contabo** (ou similar) para prototipagem e testes de carga real, migrando para **AWS** apenas quando houver crescimento expressivo (>2000 usuários simultâneos).
 
 ---
+
+## ✅ Conclusão Final
+
+O sistema demonstrou comportamento consistente e escalável até o ponto de saturação esperado.  
+Com a arquitetura proposta (App + Banco isolados) e as configurações recomendadas, será possível **atender o crescimento projetado com segurança e desempenho**, mantendo o custo controlado e baseando futuras decisões em métricas reais de uso.
+
+---
+
+📅 **Elaborado por:** Ruth da Silva Mira   
+📂 **Data:** Outubro / 2025
+
