@@ -231,5 +231,142 @@ jobs:
 
 ---
 
+# 📑 Relatório de Testes de Performance
+
+---
+
+## 🔍 Cenário 1 — 15 usuários, ramp-up 10s
+
+### 🧩 Configuração geral
+
+| Serviço | CPU Limit | Mem Limit | Função principal |
+|---------|-----------|-----------|----------------|
+| app (Gunicorn/Django) | 1 CPU | 512 MB | Processamento das requisições |
+| db (PostgreSQL) | 1 CPU | 1 GB | Armazenamento e queries |
+| pgadmin | 0.5 CPU | 256 MB | Interface administrativa |
+| locust | sem limite | n/a | Geração de carga |
+
+### 📊 Resultados observados
+
+| Container | CPU (%) | Memória (%) | Interpretação |
+|-----------|---------|-------------|---------------|
+| app | 71.02% | 18.36% (93.9 MiB / 512 MB) | CPU-bound, saturação do Gunicorn |
+| db | 29.54% | 4.91% (50.3 MiB / 1 GB) | Banco saudável, folga de CPU e memória |
+| pgadmin | 0.03% | 88% | Consumo relativo à cota, apenas overhead |
+| locust | 1.42% | 0.5% | Sem impacto, gerando carga |
+
+**Sintomas:**
+- Algumas requisições não foram processadas → limite de worker (1) atingido  
+- CPU da app alta (~71%) → saturação estável, throughput limitado
+
+**Interpretação Técnica:**
+
+| Área | Diagnóstico | Evidência |
+|------|------------|-----------|
+| Aplicação | Gargalo primário | CPU 71%, requisições incompletas |
+| Banco de dados | Comportamento saudável | CPU < 30%, memória < 5% |
+| Infra geral | OK | Nenhum container atingiu limite ou OOM |
+
+**Próximos passos sugeridos:**  
+- Teste 3: Dobrar usuários (30)  
+- Teste 4: Aumentar CPU app → 2.0  
+- Teste 5: Ativar logs de query lenta no PostgreSQL  
+
+---
+
+## 🔍 Cenário 2 — 30 usuários, ramp-up 20s
+
+**Observações:**  
+- CPU app manteve ~71%, sem falhas → saturação estável  
+- DB continua com folga, mas NET I/O aumentou 13×  
+- Latência média ligeiramente maior, ainda aceitável
+
+**Conclusão:**  
+- Escalabilidade vertical boa, app no limite de CPU do worker único  
+- Próximo passo: adicionar mais workers e monitorar throughput
+
+---
+
+## 🔍 Cenário 3 — Rebuild da aplicação sem derrubar
+
+**Observações:**  
+- Erros momentâneos (<0.5%) durante rebuild → Gunicorn reiniciou e se recuperou  
+- CPU oscilou 40–70%, depois estabilizou  
+- DB mais leve após rebuild → falhas não foram de I/O  
+
+**Endpoints mais pesados:**  
+- `/relatorios/produtividade` e `/relatorios` → joins ou cálculos agregados  
+- Latência média 534–837 ms para 30 usuários em 1 CPU  
+
+**Conclusão:**  
+- App resiliente; falhas momentâneas aceitáveis  
+- Rebuild mostrou recuperação automática sem intervenção
+
+**Próximos testes sugeridos:**  
+- Teste 4: Rebuild controlado com downtime  
+- Teste 6: Stress test com 50 usuários  
+- Teste 7: Monitorar latência p95/p99  
+
+---
+
+## 🔍 Cenário 6 — 50 usuários, 2 CPUs, ramp-up 20s
+
+### Containers
+
+| Serviço | CPU % | Memória | Observação |
+|---------|-------|---------|------------|
+| app | 70% (picos) | 88.8 MiB / 512 MB | CPU travada no teto natural → limite de workers |
+| db | 30% | 21.6 MiB / 1 GB | Banco sem gargalo, tráfego 200 MB / 96 MB rede |
+| locust | 2.7% | 70 MiB | OK |
+| pgadmin | 0.02% | 91% | Sem impacto |
+
+### Locust (resumo agregado)
+
+- Requests: 3588  
+- Falhas: 0  
+- Mediana: 720 ms  
+- Média: 989 ms  
+- Máx: 3829 ms  
+- p95: 2600 ms  
+
+### Interpretação
+
+- CPU do app limitada pelo número de workers → 2 CPUs não totalmente aproveitadas  
+- Banco de dados com folga → gargalo é processamento Python/Gunicorn  
+- Memória não é limitante → sistema CPU-bound  
+
+### Conclusão Cenário 6
+
+| Área | Status | Interpretação |
+|------|--------|---------------|
+| App (Django/Gunicorn) | ⚠️ Gargalo CPU / workers | Limite de paralelismo atingido |
+| Banco de dados | ✅ Estável | Sem impacto |
+| Infraestrutura | ✅ Confiável | Sem reinícios ou OOM |
+| Resiliência | ✅ Alta | Sem falhas, apenas aumento de latência |
+| Desempenho sob carga | ⚠️ Instável (p95 > 2 s) | Capacidade máxima atingida |
+
+### Resumo Evolutivo
+
+| Cenário | Usuários | CPUs | Falhas | CPU App | Tempo Médio | Situação |
+|---------|----------|------|--------|---------|-------------|----------|
+| 1 | 15 | 1 | 0 | 71% | 600 ms | Estável |
+| 2 | 30 | 1 | 0 | 71% | 620 ms | Escalável |
+| 3 | 30 | 1 | 0.5% | 70% | 600–800 ms | Rebuild com oscilação |
+| 4 | 30 | 2 | 0 | 40–70% | 600 ms | Mais estável |
+| 6 | 50 | 2 | 0 | 70% | ~1 s (p95 2.6 s) | Limite de saturação atingido |
+
+### Observações gerais
+
+- CPU do app já chegou a 200% → perto do limite de processamento  
+- Banco ainda com folga → gargalo é Python/Gunicorn, não Postgres  
+- Nenhuma query longa aparente → latência é processamento do backend  
+
+---
+
+## 💡 Resumo Técnico Consolidado
+
+- Sistema estável e resiliente, limitado pelo paralelismo da aplicação  
+- Ajustar **workers** e **CPU disponível** deve aumentar throughput e reduzir latência  
+- Próximos testes gradativos permitirão alcançar **2000 usuários** sem saturar o DB
 
 
