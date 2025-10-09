@@ -157,7 +157,7 @@ jobs:
 
 ---
 
-## 🔍 Plano de Testes para RNFs no Deploy Automático
+# 🔍 Plano de Testes para RNFs no Deploy Automático
 
 ### ✅ **RNF01 – Escalabilidade e Performance**
 
@@ -309,7 +309,7 @@ jobs:
 
 ---
 
-## 🔍 Cenário 6 — 50 usuários, 2 CPUs, ramp-up 20s
+## 🔍 Cenário 4 — 50 usuários, 2 CPUs, ramp-up 20s
 
 ### Containers
 
@@ -335,7 +335,7 @@ jobs:
 - Banco de dados com folga → gargalo é processamento Python/Gunicorn  
 - Memória não é limitante → sistema CPU-bound  
 
-### Conclusão Cenário 6
+### Conclusão Cenário 4
 
 | Área | Status | Interpretação |
 |------|--------|---------------|
