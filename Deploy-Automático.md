@@ -231,23 +231,65 @@ jobs:
 
 ---
 
-# 📑 Relatório de Testes de Performance
+# 📊 Plano de Testes Escalonados – Aplicação Django/Gunicorn
+
+Este documento consolida os testes realizados e os próximos planejados, mostrando CPU, workers, latência e observações.  
 
 ---
 
+## ⚙️ Testes Realizados e Planejados
+
 | Teste    | Usuários / Ramp-up        | CPUs / Workers      | CPU App (%) | Latência Média (ms) | Observações / Objetivo                                         |
 | -------- | ------------------------ | ----------------- | ----------- | ----------------- | --------------------------------------------------------------- |
-| Teste 1  | 15 usuários, ramp-up 10s  | 1 CPU / 1 worker  | 71%         | 600               | Saturação inicial, limite de throughput do worker único        |
-| Teste 2  | 30 usuários, ramp-up 20s  | 1 CPU / 1 worker  | 71%         | 620               | Escalabilidade vertical limitada, CPU estabilizada             |
-| Teste 3  | 30 usuários, ramp-up 20s  | 1 CPU / 3 workers | 70%         | 600–800           | Teste com aumento de workers, verificar throughput e latência  |
-| Teste 4  | 30 usuários, ramp-up 20s   | 2 CPUs / 3 workers | 40–70%      | 600               | Mais estável, CPU aproveitando múltiplos núcleos               |
-| Teste 5  | 50 usuários, ramp-up 20s   | 2 CPUs / 5 workers | 70%         | ~1 s (p95 2.6 s) | Limite de saturação atingido, filas do Gunicorn crescendo      |
-| Teste 6  | 75 usuários, ramp-up 30s   | 2 CPUs / 5 workers | 80–120%     | 1.2 s             | Avaliar escalabilidade com workers paralelos                  |
-| Teste 7  | 100 usuários, ramp-up 40s  | 2 CPUs / 7 workers | 110–150%    | 1.4 s             | Testar saturação parcial e limite de CPU                       |
-| Teste 8  | 150 usuários, ramp-up 50s  | 2 CPUs / 7–9 workers | 120–160%   | 1.6 s             | Limite de CPU e filas do Gunicorn                              |
-| Teste 9  | 200–300 usuários, ramp-up 60s | 2–3 CPUs / 9–11 workers | 140–180% | 1.8–2 s           | Tendência de saturação, latência crescente                     |
-| Teste 10 | 500–1000 usuários, ramp-up 90s | 3 CPUs / 11–13 workers | 160–190% | 2–2.5 s           | Resistência antes de 2000 usuários                             |
-| Teste 11 | 1500–2000 usuários, ramp-up 120s | 4 CPUs / 13–15 workers | 180–200% | 2.5–3 s           | Cenário alvo: identificar gargalos críticos                     |
+| 🟢 Teste 1  | 15 usuários, ramp-up 10s  | 1 CPU / 1 worker  | 71%         | 600               | Saturação inicial, limite de throughput do worker único        |
+| 🟢 Teste 2  | 30 usuários, ramp-up 20s  | 1 CPU / 1 worker  | 71%         | 620               | Escalabilidade vertical limitada, CPU estabilizada             |
+| 🟡 Teste 3  | 30 usuários, ramp-up 20s  | 1 CPU / 3 workers | 70%         | 600–800           | Teste com aumento de workers, verificar throughput e latência  |
+| 🟡 Teste 4  | 30 usuários, ramp-up 20s   | 2 CPUs / 3 workers | 40–70%      | 600               | Mais estável, CPU aproveitando múltiplos núcleos               |
+| 🟠 Teste 5  | 50 usuários, ramp-up 20s   | 2 CPUs / 5 workers | 70%         | ~1 s (p95 2.6 s) | Limite de saturação atingido, filas do Gunicorn crescendo      |
+| 🟠 Teste 6  | 75 usuários, ramp-up 30s   | 2 CPUs / 5 workers | 80–120%     | 1.2 s             | Avaliar escalabilidade com workers paralelos                  |
+| 🟠 Teste 7  | 100 usuários, ramp-up 40s  | 2 CPUs / 7 workers | 110–150%    | 1.4 s             | Testar saturação parcial e limite de CPU                       |
+| 🔴 Teste 8  | 150 usuários, ramp-up 50s  | 2 CPUs / 7–9 workers | 120–160%   | 1.6 s             | Limite de CPU e filas do Gunicorn                              |
+| 🔴 Teste 9  | 200–300 usuários, ramp-up 60s | 2–3 CPUs / 9–11 workers | 140–180% | 1.8–2 s           | Tendência de saturação, latência crescente                     |
+| 🔴 Teste 10 | 500–1000 usuários, ramp-up 90s | 3 CPUs / 11–13 workers | 160–190% | 2–2.5 s           | Resistência antes de 2000 usuários                             |
+| 🔴 Teste 11 | 1500–2000 usuários, ramp-up 120s | 4 CPUs / 13–15 workers | 180–200% | 2.5–3 s           | Cenário alvo: identificar gargalos críticos                     |
+
+**Legenda cores:**  
+- 🟢 Estável  
+- 🟡 Atenção – leve saturação  
+- 🟠 Saturação moderada – monitorar CPU/latência  
+- 🔴 Saturação crítica – risco de gargalo  
+
+---
+
+## 🔍 Observações Técnicas
+
+- **CPU do App:** cresce conforme mais usuários e workers, próximo do limite de processamento em cenários com >150 usuários.
+- **Banco de Dados:** CPU < 35%, memória baixa → gargalo não é o DB.
+- **Memória:** nenhum container próximo do limite → sistema CPU-bound.
+- **Latência:** picos aumentam com o número de usuários, mas sem falhas críticas até 50–75 usuários.
+
+---
+
+## 💡 Estratégia de Escalonamento
+
+1. **Iniciar testes pequenos (15–30 usuários, 1 CPU / 1 worker)**  
+   → Avaliar saturação do worker único.  
+
+2. **Adicionar workers antes de aumentar CPUs**  
+   → Melhora throughput sem gastar recursos extras.  
+
+3. **Escalar CPUs (2–4 cores)** conforme crescimento de usuários  
+   → Aproveitar melhor paralelismo do Gunicorn.  
+
+4. **Monitorar logs e latência**  
+   → Garantir que o backend Python não se torne gargalo.  
+
+5. **Alvo final:** 1500–2000 usuários  
+   → Identificar gargalos críticos antes de produção em alta carga.
+
+---
+
+
 
 
 
