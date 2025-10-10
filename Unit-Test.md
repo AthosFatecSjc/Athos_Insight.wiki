@@ -106,3 +106,11 @@
 | MDD/MDA         | Before code     |	Model accuracy            | No                  | Model-level         |
 | Exploratory     | After code      | Discovery                 | No                  | System              |
 | CI/CD Testing   |	During pipeline | Automation & regression   | No                  | All levels          |
+
+## Testing Implementation Suggestion
+```mermaid
+flowchart LR
+    A(Sprint 1) -->| No tests | B[Sprint 2]
+    B --> | Explratory and FDD | C[Sprint 3]
+    C -->| TDD / BDD| F(Final Delivery)
+```
