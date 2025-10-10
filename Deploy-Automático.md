@@ -319,9 +319,7 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento do ambiente |
 | **Rede / Segurança** | Host-only + HTTPS opcional | Firewall local + proxy reverso (Nginx) | Ideal para desenvolvimento e testes offline |
 
-💰 **Custo:**  
-Infraestrutura **própria / R$ 0** (sem custos recorrentes).
-
+>💰 **Custo:** - Infraestrutura **própria / R$ 0** (sem custos recorrentes).
 > 💡 **Recomendação:** Essa configuração é ideal para ambiente de **desenvolvimento, homologação ou MVP offline**.  
 > O desempenho será equivalente a uma VPS de **2 vCPUs dedicadas**, desde que o host possua **SSD NVMe** e **8 GB de RAM reais**.
 
