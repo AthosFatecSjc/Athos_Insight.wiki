@@ -309,6 +309,40 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 ### 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
 
 **Período:** Atual (deploy inicial)  
+**Objetivo:** Operação estável, custo reduzido e manutenção simples, com base nos resultados de teste de performance (T2 estável até 30–50 usuários).
+
+| Função | Recurso | Configuração Sugerida | Observações |
+|--------|----------|------------------------|--------------|
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | **2 vCPUs / 4–8 GB RAM / SSD 60–80 GB** | Baseado nos testes T2 (estável até 30 usuários); pode operar com Gunicorn 3 workers e Nginx reverso |
+| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | **2 vCPUs / 8–16 GB RAM / SSD 100 GB** | Banco OLTP isolado para evitar competição de CPU com a aplicação; integração com Snowflake via ETL agendado |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento de serviços |
+| **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL e firewall | Recomendado uso de proxy reverso com Nginx e rede privada entre App ↔ Banco |
+
+### 💰 Estimativa de Custo Mensal – Operação mínima (2 vCPU para App e 2 vCPU para Banco)
+
+| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|---------------|----------------|---------------|------------------|--------------|
+| **Contabo (Cloud VPS)** | **VPS S (2 vCPU / 6 GB / 100 GB SSD)** | **VPS S (2 vCPU / 6 GB / 100 GB SSD)** | **€ 14 / mês (~R$ 84)** | **~R$ 1.008** | Melhor custo-benefício; servidores separados garantem estabilidade e isolamento de carga |
+| **AWS EC2 (pago após Free Tier)** | **t4g.small (2 vCPU / 2 GB)** | **r5.large (2 vCPU / 16 GB)** | **~US$ 35–40 / mês (~R$ 220)** | **~R$ 2.640** | Alta confiabilidade; escalável automaticamente, mas custo mais elevado |
+| **Render / Railway (Free + Paid Combo)** | **Free (App Django)** + **PostgreSQL Paid (US$ 7/mês)** | **–** | **US$ 7 / mês (~R$ 42)** | **~R$ 504** | Solução híbrida: App em plano gratuito e banco pago; suficiente para MVP com baixo tráfego |
+| **Snowflake (Data Warehouse)** | – | **Plano Free Trial / Always Free** — até **10 GB + 400 créditos** | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas analíticas diárias sem custo inicial |
+| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — ex: **4 vCPU / 8 GB / 100 GB SSD** | **Infra própria / R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
+
+---
+
+> 💡 **Recomendação:**  
+> - Para o **MVP e primeiros meses de produção**, utilize **2 VPS Contabo S** (uma para o App e outra para o Banco).  
+> - Mantenha o **Snowflake** apenas sob demanda, evitando custos de cloud analytics até o aumento real de uso.  
+> - A arquitetura isolada App ↔ Banco garante maior estabilidade e previsibilidade de performance.  
+> - O uso da **infra local (Docker Compose)** continua sendo excelente para ambientes de desenvolvimento e pipelines internos e uma alternativa gratuita para o primeiro momento.
+
+```
+
+---
+
+### 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
+
+**Período:** Atual (deploy inicial)  
 **Objetivo:** Operação estável, custo reduzido, fácil manutenção.
 
 | Função | Recurso | Configuração Sugerida | Observações |
@@ -318,7 +352,7 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento |
 | **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL e firewall | Recomendado proxy reverso com Nginx |
 
-💰 **Estimativa de Custo Mensal - Operação mínima (2 vCPU para App e 2 vCPU para Banco)**
+### 💰 **Estimativa de Custo Mensal - Operação mínima (2 vCPU para App e 2 vCPU para Banco)**
 
 | Provedor | Servidor App + Banco | Valor Mensal | Valor Anual (R$) | Observações |
 |-----------|----------------------|---------------|------------------|--------------|
@@ -346,7 +380,7 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Snowflake (OLAP)** | Cloud SQL Engine (on demand) | Auto-scale sob demanda | Mantém análises diárias sem impacto no OLTP |
 | **Monitoramento** | Prometheus + Grafana | CPU, latência e throughput | Necessário para tuning contínuo |
 
-💰 **Estimativa de Custo Mensal - Escalonamento intermediário (3 apps + banco robusto)**
+### 💰 **Estimativa de Custo Mensal - Escalonamento intermediário (3 apps + banco robusto)**
 
 | Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
 |-----------|--------------|----------------|--------------------------|----------------|--------------|
@@ -372,7 +406,7 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Cache e CDN** | Redis Cluster + Cloudflare / CloudFront | Cache de API e assets | Reduz latência global |
 | **Monitoramento / Logging** | Prometheus + Loki + Grafana | Alertas automáticos | Visibilidade total de performance |
 
-💰 **Estimativa de Custo Mensal - Escalonamento completo (cluster app + cluster banco)**
+### 💰 **Estimativa de Custo Mensal - Escalonamento completo (cluster app + cluster banco)**
 
 | Provedor | Cluster App | Cluster Banco | Valor Mensal | Valor Anual (R$) | Observações |
 |-----------|--------------|----------------|--------------------------|----------------|--------------|
