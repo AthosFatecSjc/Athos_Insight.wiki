@@ -324,9 +324,9 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 |-----------|---------------|----------------|---------------|------------------|--------------|
 | **Contabo (Cloud VPS)** | **VPS S (2 vCPU / 6 GB / 100 GB SSD)** | **VPS S (2 vCPU / 6 GB / 100 GB SSD)** | **€ 14 / mês (~R$ 84)** | **~R$ 1.008** | Melhor custo-benefício; servidores separados garantem estabilidade e isolamento de carga |
 | **AWS EC2 (pago após Free Tier)** | **t4g.small (2 vCPU / 2 GB)** | **r5.large (2 vCPU / 16 GB)** | **~US$ 35–40 / mês (~R$ 220)** | **~R$ 2.640** | Alta confiabilidade; escalável automaticamente, mas custo mais elevado |
-| **Render / Railway (Free + Paid Combo)** | **App Django (Free Tier)** — *512 MB RAM / 0,1–0,2 vCPU / Build automático*  + **PostgreSQL (Paid Tier)** — *Shared instance com até 1 vCPU / 1 GB RAM / 1 GB Storage* | **US$ 7 / mês (~R$ 42)** | **~R$ 504 / ano** | Solução híbrida: aplicação no plano gratuito e banco pago. Ideal para MVPs e ambientes de teste com baixo volume de acesso; limitações de CPU e storage podem afetar cargas intensas. |
+| **Render / Railway (Free + Paid Combo)** | **App Django (Free Tier)** — *512 MB RAM / 0,1–0,2 vCPU / Build automático*  + **PostgreSQL (Paid Tier)** — *Shared instance com até 1 vCPU / 1 GB RAM / 1 GB Storage* | - | **US$ 7 / mês (~R$ 42)** | **~R$ 504 / ano** | Solução híbrida: aplicação no plano gratuito e banco pago. Ideal para MVPs e ambientes de teste com baixo volume de acesso; limitações de CPU e storage podem afetar cargas intensas. |
 | **Snowflake (Data Warehouse)** | – | **Plano Free Trial / Always Free** — até **10 GB + 400 créditos** | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas analíticas diárias sem custo inicial |
-| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — ex: **4 vCPU / 8 GB / 100 GB SSD** | **Infra própria / R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
+| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — ex: **4 vCPU / 8 GB / 100 GB SSD** | **Infra própria | R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
 
 ---
 
