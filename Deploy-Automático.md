@@ -303,115 +303,89 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 - **Isolamento da camada analítica (Snowflake)**.
 
 ---
+# 🧩 5. Proposta Técnica de Infraestrutura
 
-## 🖥️ 5. Proposta Técnica de Infraestrutura
-
-### 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
-
+## 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
 **Período:** Atual (deploy inicial)  
-**Objetivo:** Operação estável, custo reduzido, fácil manutenção.
+**Objetivo:** Operação estável, custo reduzido e fácil manutenção.
 
 | Função | Recurso | Configuração Sugerida | Observações |
 |--------|----------|------------------------|--------------|
-| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | **2 vCPUs / 4–8 GB RAM / SSD 60–80 GB** | Baseado nos testes T2 (estável até 30–50 usuários) |
-| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | **2 vCPUs / 8–16 GB RAM / SSD 100 GB** | OLTP isolado, integra com Snowflake via ETL |
-| **Ambiente Consolidado (VM Local)** | Docker Compose (App + PostgreSQL + ETL) | **4 vCPUs / 8 GB RAM / 100 GB SSD** | Executa todo o stack em uma única VM local ou desktop; desempenho consistente com SSD e swap configurada |
-| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento do ambiente |
-| **Rede / Segurança** | Host-only + HTTPS opcional | Firewall local + proxy reverso (Nginx) | Ideal para desenvolvimento e testes offline |
-
----
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 2 vCPUs / 4–8 GB RAM / SSD 60–80 GB | Baseado nos testes T2 (estável até 30 usuários). |
+| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | 2 vCPUs / 8–16 GB RAM / SSD 100 GB | OLTP isolado, integra com Snowflake via ETL diário. |
+| **Ambiente Consolidado (VM Local)** | Docker Compose (App + PostgreSQL + ETL) | 4 vCPUs / 8 GB RAM / 100 GB SSD | Executa todo o stack em uma única VM local ou desktop. |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento do ambiente. |
+| **Rede / Segurança** | Host-only + HTTPS opcional | Firewall local + proxy reverso (Nginx) | Ideal para desenvolvimento e testes offline. |
 
 ### 💰 Estimativa de Custo Mensal – Operação mínima (2 vCPU para App e 2 vCPU para Banco)
 
-| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
-|-----------|---------------|----------------|---------------|------------------|--------------|
-| **Contabo (Cloud VPS)** | **VPS S (2 vCPU / 6 GB RAM / 100 GB SSD)** | **VPS S (2 vCPU / 6 GB RAM / 100 GB SSD)** | **€ 14 / mês (~R$ 84)** | **~R$ 1.008** | Melhor custo-benefício; servidores separados garantem estabilidade e isolamento de carga |
-| **AWS EC2 (pago após Free Tier)** | **t4g.small (2 vCPU / 2 GB RAM / 30 GB EBS)** | **r5.large (2 vCPU / 16 GB RAM / 50 GB EBS)** | **~US$ 35–40 / mês (~R$ 220)** | **~R$ 2.640** | Alta confiabilidade e suporte; escalável automaticamente, mas custo mais elevado |
-| **Render (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 0.5 GB storage* | **PostgreSQL Starter (US$ 7/mês)** — *Shared CPU / 256 MB RAM / 1 GB storage* | **US$ 7 / mês (~R$ 42)** | **~R$ 504** | App gratuito (sem dormência) + banco pago básico; adequado para MVP e APIs leves (< 20 req/s) |
-| **Railway (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 1 GB storage* | **PostgreSQL Hobby (US$ 5/mês)** — *Shared CPU / 512 MB RAM / 1 GB storage* | **US$ 5 / mês (~R$ 30)** | **~R$ 360** | App gratuito (hiberna após inatividade) e banco pago; ideal para ambientes de staging e demonstração |
-| **Snowflake (Data Warehouse)** | – | **Plano Free Trial / Always Free** — até **10 GB + 400 créditos** | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas analíticas diárias sem custo inicial |
-| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — Ex: **4 vCPU / 8 GB RAM / 100 GB SSD** | **Infra própria | R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
+| Provedor | Servidor App | Servidor Banco | Valor Mensal (R$) | Valor Anual (R$) | Observações |
+|-----------|---------------|----------------|--------------------|------------------|--------------|
+| **Azure (Free Tier)** | B1s (1 vCPU / 1 GB RAM / 30 GB SSD) | PostgreSQL Basic (250 MB) | **R$ 0,00** | **R$ 0,00** | Ideal para teste e MVP, suporta até ~15 usuários. |
+| **Hostinger (KVM 2)** | 2 vCPU / 8 GB RAM / 100 GB NVMe | 2 vCPU / 8 GB RAM / 100 GB NVMe | **R$ 77,98/mês** | **R$ 935,76/ano** | Melhor custo-benefício para operação leve. |
+| **AWS (EC2)** | t4g.small (2 vCPU / 2 GB RAM / 30 GB EBS) | r5.large (2 vCPU / 16 GB RAM / 50 GB EBS) | **R$ 212/mês** | **R$ 2.544/ano** | Alta confiabilidade e escalabilidade. |
+| **Snowflake (Data Warehouse)** | — | Plano Always Free (10 GB + 400 créditos) | **R$ 0,00** | **R$ 0,00** | Usado para ETL e consultas analíticas leves. |
+| **Alternativa Local (VM / Desktop)** | Docker Compose (App + Banco) | 4 vCPUs / 8 GB RAM / 100 GB SSD | **R$ 0,00** | **R$ 0,00** | Ideal para testes e desenvolvimento local. |
 
 ---
 
-> 💡 **Recomendação:**  
-> - Para o **MVP e primeiros meses de produção**, utilize **2 VPS Contabo S** (uma para o App e outra para o Banco).  
-> - Mantenha o **Snowflake** apenas sob demanda, evitando custos de cloud analytics até o aumento real de uso.  
-> - A arquitetura isolada App ↔ Banco garante maior estabilidade e previsibilidade de performance.  
-> - O uso da **infra local (Docker Compose)** continua sendo excelente para ambientes de desenvolvimento e pipelines internos e uma alternativa gratuita para o primeiro momento.
-
----
-
-### 🟠 Cenário 2 – Escalonamento Intermediário (Meta 1 ano – 2000 usuários simultâneos)
-
-**Período:** +12 meses  
-**Objetivo:** Suportar tráfego elevado com redundância e balanceamento de carga.
+## 🟠 Cenário 2 – Escalonamento Intermediário (~2000 usuários)
+**Período:** Implantação planejada / ambiente de homologação ampliado  
+**Objetivo:** Garantir desempenho sob carga média e modularidade.
 
 | Função | Recurso | Configuração Sugerida | Observações |
 |--------|----------|------------------------|--------------|
-| **Serviço de Balanceamento** | Nginx Load Balancer ou AWS ALB | Distribui tráfego entre instâncias | Requisito essencial para escalabilidade |
-| **Servidores App (x3)** | Compute otimizado | **3× instâncias de 2 vCPU / 4–6 GB RAM** | ~15 workers por nó; escalável horizontalmente |
-| **Servidor Banco OLTP (dedicado)** | Memória otimizada | **4 vCPU / 16–24 GB RAM / SSD 200 GB** | Ajustar parâmetros de cache e índices |
-| **Snowflake (OLAP)** | Cloud SQL Engine (on demand) | Auto-scale sob demanda | Mantém análises diárias sem impacto no OLTP |
-| **Monitoramento** | Prometheus + Grafana | CPU, latência e throughput | Necessário para tuning contínuo |
+| **Servidor App (3 instâncias)** | Compute otimizado | 3 × 2 vCPUs / 8 GB RAM / 100 GB SSD | Escalonamento horizontal com balanceador (NGINX). |
+| **Servidor Banco (PostgreSQL)** | Memória otimizada | 4 vCPUs / 16 GB RAM / 200 GB SSD | Alta disponibilidade com backup diário. |
+| **OLAP / Snowflake** | Cloud Warehouse | Plano Standard (on demand) | Conectado via ETL incremental. |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose / Ansible | Automatização de deploy. |
+| **Rede / Segurança** | HTTPS + Load Balancer | Firewall e Proxy reverso | Certificados e auditoria de logs. |
 
-### 💰 **Estimativa de Custo Mensal - Escalonamento intermediário (3 apps + banco robusto)**
+### 💰 Estimativa de Custo Mensal – Escalonamento Intermediário
 
-| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
-|-----------|--------------|----------------|--------------------------|----------------|--------------|
-| **Contabo (Cloud VPS)** | 3 × VPS S (2 vCPU / 6 GB) | VPS M (4 vCPU / 16 GB) | **€ 35 / mês (~R$ 210)** | **~R$ 2.520** | Custo estável e baixo; bom para homologação |
-| **AWS (EC2)** | 3 × t3.large | t3.xlarge (4 vCPU / 16 GB) | **US$ 303.69 / mês (~R$ 1.800)** | **~R$ 21.600** | Alta confiabilidade, escalabilidade imediata |
-| **DigitalOcean / Linode / Vultr** | 3 × (2 vCPU / 4 GB) | 4 vCPU / 8 GB | **US$ 130 / mês (~R$ 770)** | **~R$ 9.240** | Alternativa equilibrada entre custo e performance |
-| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 120 / mês (~R$ 710)** | **~R$ 8.520** | Acesso multiusuário simultâneo; ideal para dashboards e BI |
-
+| Provedor | Servidor App | Servidor Banco | Valor Mensal (R$) | Valor Anual (R$) | Observações |
+|-----------|---------------|----------------|--------------------|------------------|--------------|
+| **Azure (Pago)** | 3 × B2ms (2 vCPU / 8 GB RAM) | D4s_v3 (4 vCPU / 16 GB RAM / 200 GB SSD) | **R$ 1.556/mês** | **R$ 18.672/ano** | Escala horizontal, estável até ~2000 usuários. |
+| **Hostinger (KVM 4)** | 3 × KVM 4 (4 vCPU / 16 GB RAM / 200 GB NVMe) | 1 × KVM 4 (4 vCPU / 16 GB RAM / 200 GB NVMe) | **R$ 219,96/mês** | **R$ 2.639,52/ano** | Excelente custo, balanceamento simples. |
+| **AWS (EC2)** | 3 × t3.large (2 vCPU / 8 GB RAM) | 1 × t3.xlarge (4 vCPU / 16 GB RAM) | **R$ 1.610/mês** | **R$ 19.320/ano** | Alta disponibilidade e auto-scaling. |
+| **Snowflake (Data Warehouse)** | — | Plano on demand (Cloud) | **R$ 710/mês** | **R$ 8.520/ano** | BI e relatórios diários. |
 
 ---
 
-### 🔴 Cenário 3 – Escalonamento Completo (Meta 18 meses – 10000 usuários simultâneos)
-
-**Período:** +18 meses  
-**Objetivo:** Alta disponibilidade, elasticidade total e resiliência sob carga pesada.
+## 🔴 Cenário 3 – Escalonamento Completo (~10 000 usuários)
+**Período:** Expansão total / ambiente de produção corporativo  
+**Objetivo:** Sustentação de alta carga com alta disponibilidade e redundância.
 
 | Função | Recurso | Configuração Sugerida | Observações |
 |--------|----------|------------------------|--------------|
-| **Orquestração e Balanceamento** | Kubernetes (EKS / GKE / k3s) | Auto-scaling horizontal e failover | Cluster multi-nó |
-| **Servidores App (cluster)** | 10–12 instâncias leves | **2 vCPU / 4–6 GB RAM cada** | Distribuição horizontal (20–24 vCPU totais) |
-| **Banco OLTP (cluster PostgreSQL)** | 3 nós replicados | **4–8 vCPU / 16–32 GB RAM cada** | Replicação e failover automático |
-| **Snowflake (OLAP)** | Warehouse médio-grande | Auto-scale sob demanda | Para analytics massivos |
-| **Cache e CDN** | Redis Cluster + Cloudflare / CloudFront | Cache de API e assets | Reduz latência global |
-| **Monitoramento / Logging** | Prometheus + Loki + Grafana | Alertas automáticos | Visibilidade total de performance |
+| **Cluster App (10 instâncias)** | Compute otimizado | 10 × 2–4 vCPUs / 8–16 GB RAM | Escala horizontal com Kubernetes (AKS / EKS). |
+| **Cluster Banco (PostgreSQL / Read Replicas)** | Memória otimizada | 3 × 4–8 vCPUs / 32 GB RAM / 400 GB SSD | Banco replicado e distribuído. |
+| **OLAP / Snowflake** | Warehouse médio-grande | On demand / escalável | Alta performance para analytics e BI. |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Kubernetes | Implantação automatizada (CI/CD). |
+| **Rede / Segurança** | HTTPS + Load Balancer + VNet | Firewall + Observabilidade | Logs centralizados e redundância de rede. |
 
-### 💰 **Estimativa de Custo Mensal - Escalonamento completo (cluster app + cluster banco)**
+### 💰 Estimativa de Custo Mensal – Escalonamento Completo
 
-| Provedor | Cluster App | Cluster Banco | Valor Mensal | Valor Anual (R$) | Observações |
-|-----------|--------------|----------------|--------------------------|----------------|--------------|
-| **Contabo (Cloud VPS)** | 10 × VPS S (2 vCPU / 6 GB) | 3 × VPS M (4 vCPU / 16 GB) | **€ 112 / mês (~R$ 675)** | **~R$ 8.100** | Custo excelente para ambientes de alta disponibilidade |
-| **AWS (EC2)** | 10 × t3.large | 3 × t3.xlarge | **US$ 1,011.61 / mês (~R$ 6.000)** | **~R$ 72.000** | Infraestrutura empresarial, escalável e resiliente |
-| **DigitalOcean / Linode / Vultr** | 10 × (2 vCPU / 4 GB) | 3 × (4 vCPU / 8 GB) | **US$ 320 / mês (~R$ 1.880)** | **~R$ 22.560** | Alternativa intermediária com boa previsibilidade |
-| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 180 / mês (~R$ 1.065)** | **~R$ 12.780** | Alto volume de dados, cobrança por uso (storage + compute) |
-
+| Provedor | Cluster App | Cluster Banco | Valor Mensal (R$) | Valor Anual (R$) | Observações |
+|-----------|--------------|---------------|--------------------|------------------|--------------|
+| **Azure (Pago)** | 10 × B2ms (2 vCPU / 8 GB RAM) | 3 × E4ds_v5 (4 vCPU / 32 GB RAM / 400 GB SSD) | **R$ 5.740/mês** | **R$ 68.880/ano** | Kubernetes (AKS) e replicação. |
+| **Hostinger (KVM 8)** | 10 × KVM 8 (8 vCPU / 32 GB RAM / 400 GB NVMe) | 3 × KVM 8 (8 vCPU / 32 GB RAM / 400 GB NVMe) | **R$ 1.433/mês** | **R$ 17.196/ano** | Melhor custo para cluster distribuído. |
+| **AWS (EC2)** | 10 × t3.large (2 vCPU / 8 GB RAM) | 3 × t3.xlarge (4 vCPU / 16 GB RAM) | **R$ 5.362/mês** | **R$ 64.344/ano** | Cluster EKS com auto-scaling e observabilidade. |
+| **Snowflake (Data Warehouse)** | — | Warehouse médio-grande (on demand) | **R$ 1.065/mês** | **R$ 12.780/ano** | Para relatórios e dashboards analíticos. |
 
 ---
 
-## 💡 Recomendação Estratégica
+## 📊 Conclusão Comparativa
 
-| Fase | Horizonte | Meta | Estratégia |
-|------|------------|------|-------------|
-| **Fase 1 – Atual** | 0–6 meses | 30 usuários | Deploy produtivo simples (2 vCPU) e tuning fino |
-| **Fase 2 – Escalonamento** | 6–12 meses | 2000 usuários | Balanceamento + múltiplas instâncias leves |
-| **Fase 3 – Escala Completa** | 12–18 meses | 10000 usuários | Cluster Kubernetes e replicação de banco |
-
-> 🔍 O foco deve ser **crescer horizontalmente** com instâncias leves (2 vCPUs), mantendo **eficiência e custo reduzido**, em vez de investir em máquinas grandes com baixa utilização.
+| Fase | Escala | Melhor Custo-Benefício | Melhor Desempenho | Recomendação |
+|------|---------|------------------------|-------------------|---------------|
+| **1 – MVP (15–30 usuários)** | Pequena | **Hostinger KVM 2** | Azure B2s | Hostinger para produção leve; Azure para teste gratuito. |
+| **2 – Intermediária (2000 usuários)** | Média | **Hostinger KVM 4** | AWS / Azure | Hostinger ideal para escalar barato; Azure equilibrado. |
+| **3 – Completa (10 000 usuários)** | Alta | **Hostinger KVM 8** | Azure E4ds_v5 | Hostinger oferece custo baixo; Azure/AWS para missão crítica. |
 
 ---
 
-## ✅ Conclusão Final
-
-O sistema demonstrou comportamento consistente e escalável até o ponto de saturação esperado.  
-Com a arquitetura proposta (App + Banco isolados) e as configurações recomendadas, será possível **atender o crescimento projetado com segurança e desempenho**, mantendo o custo controlado e baseando futuras decisões em métricas reais de uso.
-
----
-
-📅 **Elaborado por:** Ruth da Silva Mira   
+📅 **Elaborado por:** Ruth da Silva Mira  
 📂 **Data:** Outubro / 2025
+
 
