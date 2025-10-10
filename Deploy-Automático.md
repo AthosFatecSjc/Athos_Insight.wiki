@@ -315,8 +315,15 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 |--------|----------|------------------------|--------------|
 | **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | **2 vCPUs / 4–8 GB RAM / SSD 60–80 GB** | Baseado nos testes T2 (estável até 30–50 usuários) |
 | **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | **2 vCPUs / 8–16 GB RAM / SSD 100 GB** | OLTP isolado, integra com Snowflake via ETL |
-| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento |
-| **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL e firewall | Recomendado proxy reverso com Nginx |
+| **Ambiente Consolidado (VM Local)** | Docker Compose (App + PostgreSQL + ETL) | **4 vCPUs / 8 GB RAM / 100 GB SSD** | Executa todo o stack em uma única VM local ou desktop; desempenho consistente com SSD e swap configurada |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento do ambiente |
+| **Rede / Segurança** | Host-only + HTTPS opcional | Firewall local + proxy reverso (Nginx) | Ideal para desenvolvimento e testes offline |
+
+💰 **Custo:**  
+Infraestrutura **própria / R$ 0** (sem custos recorrentes).
+
+> 💡 **Recomendação:** Essa configuração é ideal para ambiente de **desenvolvimento, homologação ou MVP offline**.  
+> O desempenho será equivalente a uma VPS de **2 vCPUs dedicadas**, desde que o host possua **SSD NVMe** e **8 GB de RAM reais**.
 
 ---
 
