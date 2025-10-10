@@ -361,7 +361,7 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Render (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 0.5 GB storage* | **PostgreSQL Starter (US$ 7/mês)** — *Shared CPU / 256 MB RAM / 1 GB storage* | **US$ 7 / mês (~R$ 42)** | **~R$ 504** | App gratuito (sem dormência) + banco pago básico; adequado para MVP e APIs leves (< 20 req/s) |
 | **Railway (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 1 GB storage* | **PostgreSQL Hobby (US$ 5/mês)** — *Shared CPU / 512 MB RAM / 1 GB storage* | **US$ 5 / mês (~R$ 30)** | **~R$ 360** | App gratuito (hiberna após inatividade) e banco pago; ideal para ambientes de staging e demonstração |
 | **Snowflake (Data Warehouse)** | – | **Plano Free Trial / Always Free** — até **10 GB + 400 créditos** | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas analíticas diárias sem custo inicial |
-| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — Ex: **4 vCPU / 8 GB RAM / 100 GB SSD** | **Infra própria / R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
+| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — Ex: **4 vCPU / 8 GB RAM / 100 GB SSD** | **Infra própria | R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
 
 ---
 
