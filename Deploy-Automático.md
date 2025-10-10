@@ -336,8 +336,6 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 > - A arquitetura isolada App ↔ Banco garante maior estabilidade e previsibilidade de performance.  
 > - O uso da **infra local (Docker Compose)** continua sendo excelente para ambientes de desenvolvimento e pipelines internos e uma alternativa gratuita para o primeiro momento.
 
-```
-
 ---
 
 ### 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
@@ -352,15 +350,20 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 | **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento |
 | **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL e firewall | Recomendado proxy reverso com Nginx |
 
-### 💰 **Estimativa de Custo Mensal - Operação mínima (2 vCPU para App e 2 vCPU para Banco)**
+---
 
-| Provedor | Servidor App + Banco | Valor Mensal | Valor Anual (R$) | Observações |
-|-----------|----------------------|---------------|------------------|--------------|
-| **Contabo (Cloud VPS)** | VPS S (2 vCPU / 6 GB / 100 GB SSD) — App + Banco na mesma máquina | **€ 7 / mês (~R$ 42)** | **~R$ 504** | Custo extremamente baixo; ideal para prototipagem e produto inicial |
-| **AWS Free Tier** | t4g.micro (2 vCPU / 1 GB) — *12 meses gratuitos* | **US$ 0 / mês** | **~R$ 0 (por 12 meses)** | Recurso gratuito válido por 1 ano; bom para API leve com baixo tráfego |
-| **Render / Railway / Fly.io (Free)** | 512 MB a 1 GB RAM — App + Banco PostgreSQL Free | **US$ 0 / mês** | **~R$ 0** | Ideal para MVP, pipelines de teste e demos estáveis |
-| **Snowflake (Data Warehouse)** | Plano *Free Trial / Always Free* (até 10 GB + 400 créditos) | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas diárias; sem custo inicial |
-| **Alternativa Local** | Docker Compose (App + PostgreSQL + ETL) | **Infra local / R$ 0** | **R$ 0** | Permite uso em uma única VM local para todo o stack |
+### 💰 Estimativa de Custo Mensal – Operação mínima (2 vCPU para App e 2 vCPU para Banco)
+
+| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|---------------|----------------|---------------|------------------|--------------|
+| **Contabo (Cloud VPS)** | **VPS S (2 vCPU / 6 GB RAM / 100 GB SSD)** | **VPS S (2 vCPU / 6 GB RAM / 100 GB SSD)** | **€ 14 / mês (~R$ 84)** | **~R$ 1.008** | Melhor custo-benefício; servidores separados garantem estabilidade e isolamento de carga |
+| **AWS EC2 (pago após Free Tier)** | **t4g.small (2 vCPU / 2 GB RAM / 30 GB EBS)** | **r5.large (2 vCPU / 16 GB RAM / 50 GB EBS)** | **~US$ 35–40 / mês (~R$ 220)** | **~R$ 2.640** | Alta confiabilidade e suporte; escalável automaticamente, mas custo mais elevado |
+| **Render (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 0.5 GB storage* | **PostgreSQL Starter (US$ 7/mês)** — *Shared CPU / 256 MB RAM / 1 GB storage* | **US$ 7 / mês (~R$ 42)** | **~R$ 504** | App gratuito (sem dormência) + banco pago básico; adequado para MVP e APIs leves (< 20 req/s) |
+| **Railway (Free + Paid Combo)** | **Plano Free (App)** — *1 vCPU / 512 MB RAM / 1 GB storage* | **PostgreSQL Hobby (US$ 5/mês)** — *Shared CPU / 512 MB RAM / 1 GB storage* | **US$ 5 / mês (~R$ 30)** | **~R$ 360** | App gratuito (hiberna após inatividade) e banco pago; ideal para ambientes de staging e demonstração |
+| **Snowflake (Data Warehouse)** | – | **Plano Free Trial / Always Free** — até **10 GB + 400 créditos** | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas analíticas diárias sem custo inicial |
+| **Alternativa Local (VM / Desktop)** | **Docker Compose (App + PostgreSQL + ETL)** — Ex: **4 vCPU / 8 GB RAM / 100 GB SSD** | **Infra própria / R$ 0** | **R$ 0** | Ideal para desenvolvimento e testes offline; desempenho consistente com SSD e swap configurada |
+
+---
 
 > 💡 *Recomendação:* para o MVP e primeiros meses de produção, utilize **1 instância Contabo VPS S** (rodando Django + PostgreSQL)  
 > e integre o **Snowflake apenas sob demanda**, evitando custos contínuos de cloud analytics.
