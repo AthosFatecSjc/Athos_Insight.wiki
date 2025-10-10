@@ -320,13 +320,16 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 
 💰 **Estimativa de Custo Mensal - Operação mínima (2 vCPU para App e 2 vCPU para Banco)**
 
-| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
-|-----------|--------------|----------------|--------------------------|----------------|--------------|
-| **Contabo (Cloud VPS)** | VPS S (2 vCPU / 6 GB / 100 GB SSD) | VPS S (2 vCPU / 6 GB / 100 GB SSD) | **€ 14 / mês (~R$ 85)** | **~R$ 1.020** | Melhor custo-benefício; bom desempenho para carga leve |
-| **AWS (EC2)** | t3.large (2 vCPU / 8 GB) | t3.large (2 vCPU / 8 GB) | **US$ 121.48 / mês (~R$ 720)** | **~R$ 8.640** | Alta disponibilidade; preço on-demand padrão (sem plano reservado) |
-| **DigitalOcean / Linode / Vultr** | 2 vCPU / 4–8 GB | 2 vCPU / 8 GB | **US$ 60 / mês (~R$ 355)** | **~R$ 4.260** | Infraestrutura simples, rápida implantação |
-| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 75 / mês (~R$ 440)** | **~R$ 5.280** | Uso sob demanda para consultas analíticas (armazenamento + compute) |
+| Provedor | Servidor App + Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|----------------------|---------------|------------------|--------------|
+| **Contabo (Cloud VPS)** | VPS S (2 vCPU / 6 GB / 100 GB SSD) — App + Banco na mesma máquina | **€ 7 / mês (~R$ 42)** | **~R$ 504** | Custo extremamente baixo; ideal para prototipagem e produto inicial |
+| **AWS Free Tier** | t4g.micro (2 vCPU / 1 GB) — *12 meses gratuitos* | **US$ 0 / mês** | **~R$ 0 (por 12 meses)** | Recurso gratuito válido por 1 ano; bom para API leve com baixo tráfego |
+| **Render / Railway / Fly.io (Free)** | 512 MB a 1 GB RAM — App + Banco PostgreSQL Free | **US$ 0 / mês** | **~R$ 0** | Ideal para MVP, pipelines de teste e demos estáveis |
+| **Snowflake (Data Warehouse)** | Plano *Free Trial / Always Free* (até 10 GB + 400 créditos) | **US$ 0 / mês** | **~R$ 0** | Pode ser usado para ETL leve e consultas diárias; sem custo inicial |
+| **Alternativa Local** | Docker Compose (App + PostgreSQL + ETL) | **Infra local / R$ 0** | **R$ 0** | Permite uso em uma única VM local para todo o stack |
 
+> 💡 *Recomendação:* para o MVP e primeiros meses de produção, utilize **1 instância Contabo VPS S** (rodando Django + PostgreSQL)  
+> e integre o **Snowflake apenas sob demanda**, evitando custos contínuos de cloud analytics.
 
 ---
 
