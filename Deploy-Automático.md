@@ -292,38 +292,104 @@ Os testes foram realizados em ambiente Linux (Docker Compose), com o Locust simu
 
 ---
 
-## 🚀 4. Conclusão dos Testes
+## 🚀 4. Conclusão dos Testes e Planejamento de Escala
 
-1. O ambiente atual suporta até **~50 usuários simultâneos** de forma estável.  
-2. Para atingir as metas de **2000 usuários em 1 ano** e **10000 em 18 meses**, será necessário **escalar horizontalmente (novos servidores)** e **otimizar a camada de aplicação**.  
-3. O gargalo principal está no **processamento da aplicação e consultas pesadas ao OLTP**, não na rede ou no Snowflake.  
-4. A arquitetura proposta prevê **dois servidores dedicados**:
-   - Um para **a aplicação Django (API e Locust)**.
-   - Outro para **os bancos de dados (PostgreSQL OLTP + integração com Snowflake)**.
+O ambiente atual demonstrou bom desempenho até **50 usuários simultâneos** com uso de CPU entre **70–80%** e **latência média <800 ms**.  
+O gargalo identificado ocorre a partir de **100 usuários**, quando o processamento da aplicação e as consultas ao banco OLTP começam a saturar.  
+
+Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários (18 meses)**, será necessária expansão gradual, priorizando:
+- **Escala horizontal** (mais instâncias leves, não máquinas grandes);
+- **Otimização de consultas OLTP e uso de cache**;
+- **Isolamento da camada analítica (Snowflake)**.
 
 ---
 
 ## 🖥️ 5. Proposta Técnica de Infraestrutura
 
+### 🟢 Cenário 1 – Produção Atual (até 30 usuários simultâneos)
+
+**Período:** Atual (deploy inicial)  
+**Objetivo:** Operação estável, custo reduzido, fácil manutenção.
+
 | Função | Recurso | Configuração Sugerida | Observações |
-|--------|----------|----------------------|--------------|
-| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 4 vCPUs, 8–16 GB RAM, SSD NVMe 80–100 GB | Ideal para 50 usuários simultâneos; permite autoscaling. |
-| **Servidor Banco (OLTP + integração Snowflake)** | Memória otimizada | 4 vCPUs, 16–32 GB RAM, SSD NVMe 100–200 GB | Recomendado isolamento do banco OLTP. |
-| **Sistema Operacional** | Linux (Ubuntu Server 22.04 LTS) | Docker + Compose | Padronização de deploys e isolamento de serviços. |
-| **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL + firewall | Reduz latência e melhora segurança de dados. |
+|--------|----------|------------------------|--------------|
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | **2 vCPUs / 4–8 GB RAM / SSD 60–80 GB** | Baseado nos testes T2 (estável até 30–50 usuários) |
+| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | **2 vCPUs / 8–16 GB RAM / SSD 100 GB** | OLTP isolado, integra com Snowflake via ETL |
+| **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento |
+| **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL e firewall | Recomendado proxy reverso com Nginx |
+
+💰 **Estimativa de Custo Mensal - Operação mínima (2 vCPU para App e 2 vCPU para Banco)**
+
+| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|--------------|----------------|--------------------------|----------------|--------------|
+| **Contabo (Cloud VPS)** | VPS S (2 vCPU / 6 GB / 100 GB SSD) | VPS S (2 vCPU / 6 GB / 100 GB SSD) | **€ 14 / mês (~R$ 85)** | **~R$ 1.020** | Melhor custo-benefício; bom desempenho para carga leve |
+| **AWS (EC2)** | t3.large (2 vCPU / 8 GB) | t3.large (2 vCPU / 8 GB) | **US$ 121.48 / mês (~R$ 720)** | **~R$ 8.640** | Alta disponibilidade; preço on-demand padrão (sem plano reservado) |
+| **DigitalOcean / Linode / Vultr** | 2 vCPU / 4–8 GB | 2 vCPU / 8 GB | **US$ 60 / mês (~R$ 355)** | **~R$ 4.260** | Infraestrutura simples, rápida implantação |
+| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 75 / mês (~R$ 440)** | **~R$ 5.280** | Uso sob demanda para consultas analíticas (armazenamento + compute) |
+
 
 ---
 
-## 💰 6. Proposta de Cotação (estimativa mensal)
+### 🟠 Cenário 2 – Escalonamento Intermediário (Meta 1 ano – 2000 usuários simultâneos)
 
-| Provedor | Servidor App | Servidor Banco | Valor Estimado (mensal) | Observações |
-|-----------|--------------|----------------|--------------------------|--------------|
-| **AWS (EC2)** | m5.xlarge (4 vCPU / 16 GB) | r5.xlarge (4 vCPU / 32 GB) | US$ 300–400 | Alta confiabilidade e escalabilidade |
-| **Contabo (Cloud VPS)** | VPS 30 (8 vCPU / 24 GB) | VPS 40 (8 vCPU / 30 GB) | € 40–50 (~R$ 250–300) | Melhor custo-benefício, desempenho consistente |
-| **DigitalOcean / Linode / Vultr** | 4 vCPU / 8 GB | 4 vCPU / 16 GB | US$ 60–100 | Boa alternativa intermediária, suporte simples |
-| **Snowflake (Data Warehouse)** | - | Cloud SQL Engine (on demand) | US$ 50–150 (uso sob demanda) | Ideal para consultas analíticas (OLAP), armazenamento escalável e integração com ETL |
+**Período:** +12 meses  
+**Objetivo:** Suportar tráfego elevado com redundância e balanceamento de carga.
 
-> 💡 *Recomendação:* iniciar em ambiente **Contabo** (ou similar) para prototipagem e testes de carga real, migrando para **AWS** apenas quando houver crescimento expressivo (>2000 usuários simultâneos).
+| Função | Recurso | Configuração Sugerida | Observações |
+|--------|----------|------------------------|--------------|
+| **Serviço de Balanceamento** | Nginx Load Balancer ou AWS ALB | Distribui tráfego entre instâncias | Requisito essencial para escalabilidade |
+| **Servidores App (x3)** | Compute otimizado | **3× instâncias de 2 vCPU / 4–6 GB RAM** | ~15 workers por nó; escalável horizontalmente |
+| **Servidor Banco OLTP (dedicado)** | Memória otimizada | **4 vCPU / 16–24 GB RAM / SSD 200 GB** | Ajustar parâmetros de cache e índices |
+| **Snowflake (OLAP)** | Cloud SQL Engine (on demand) | Auto-scale sob demanda | Mantém análises diárias sem impacto no OLTP |
+| **Monitoramento** | Prometheus + Grafana | CPU, latência e throughput | Necessário para tuning contínuo |
+
+💰 **Estimativa de Custo Mensal - Escalonamento intermediário (3 apps + banco robusto)**
+
+| Provedor | Servidor App | Servidor Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|--------------|----------------|--------------------------|----------------|--------------|
+| **Contabo (Cloud VPS)** | 3 × VPS S (2 vCPU / 6 GB) | VPS M (4 vCPU / 16 GB) | **€ 35 / mês (~R$ 210)** | **~R$ 2.520** | Custo estável e baixo; bom para homologação |
+| **AWS (EC2)** | 3 × t3.large | t3.xlarge (4 vCPU / 16 GB) | **US$ 303.69 / mês (~R$ 1.800)** | **~R$ 21.600** | Alta confiabilidade, escalabilidade imediata |
+| **DigitalOcean / Linode / Vultr** | 3 × (2 vCPU / 4 GB) | 4 vCPU / 8 GB | **US$ 130 / mês (~R$ 770)** | **~R$ 9.240** | Alternativa equilibrada entre custo e performance |
+| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 120 / mês (~R$ 710)** | **~R$ 8.520** | Acesso multiusuário simultâneo; ideal para dashboards e BI |
+
+
+---
+
+### 🔴 Cenário 3 – Escalonamento Completo (Meta 18 meses – 10000 usuários simultâneos)
+
+**Período:** +18 meses  
+**Objetivo:** Alta disponibilidade, elasticidade total e resiliência sob carga pesada.
+
+| Função | Recurso | Configuração Sugerida | Observações |
+|--------|----------|------------------------|--------------|
+| **Orquestração e Balanceamento** | Kubernetes (EKS / GKE / k3s) | Auto-scaling horizontal e failover | Cluster multi-nó |
+| **Servidores App (cluster)** | 10–12 instâncias leves | **2 vCPU / 4–6 GB RAM cada** | Distribuição horizontal (20–24 vCPU totais) |
+| **Banco OLTP (cluster PostgreSQL)** | 3 nós replicados | **4–8 vCPU / 16–32 GB RAM cada** | Replicação e failover automático |
+| **Snowflake (OLAP)** | Warehouse médio-grande | Auto-scale sob demanda | Para analytics massivos |
+| **Cache e CDN** | Redis Cluster + Cloudflare / CloudFront | Cache de API e assets | Reduz latência global |
+| **Monitoramento / Logging** | Prometheus + Loki + Grafana | Alertas automáticos | Visibilidade total de performance |
+
+💰 **Estimativa de Custo Mensal - Escalonamento completo (cluster app + cluster banco)**
+
+| Provedor | Cluster App | Cluster Banco | Valor Mensal | Valor Anual (R$) | Observações |
+|-----------|--------------|----------------|--------------------------|----------------|--------------|
+| **Contabo (Cloud VPS)** | 10 × VPS S (2 vCPU / 6 GB) | 3 × VPS M (4 vCPU / 16 GB) | **€ 112 / mês (~R$ 675)** | **~R$ 8.100** | Custo excelente para ambientes de alta disponibilidade |
+| **AWS (EC2)** | 10 × t3.large | 3 × t3.xlarge | **US$ 1,011.61 / mês (~R$ 6.000)** | **~R$ 72.000** | Infraestrutura empresarial, escalável e resiliente |
+| **DigitalOcean / Linode / Vultr** | 10 × (2 vCPU / 4 GB) | 3 × (4 vCPU / 8 GB) | **US$ 320 / mês (~R$ 1.880)** | **~R$ 22.560** | Alternativa intermediária com boa previsibilidade |
+| **Snowflake (Data Warehouse)** | — | Cloud SQL Engine (on demand) | **US$ 180 / mês (~R$ 1.065)** | **~R$ 12.780** | Alto volume de dados, cobrança por uso (storage + compute) |
+
+
+---
+
+## 💡 Recomendação Estratégica
+
+| Fase | Horizonte | Meta | Estratégia |
+|------|------------|------|-------------|
+| **Fase 1 – Atual** | 0–6 meses | 30 usuários | Deploy produtivo simples (2 vCPU) e tuning fino |
+| **Fase 2 – Escalonamento** | 6–12 meses | 2000 usuários | Balanceamento + múltiplas instâncias leves |
+| **Fase 3 – Escala Completa** | 12–18 meses | 10000 usuários | Cluster Kubernetes e replicação de banco |
+
+> 🔍 O foco deve ser **crescer horizontalmente** com instâncias leves (2 vCPUs), mantendo **eficiência e custo reduzido**, em vez de investir em máquinas grandes com baixa utilização.
 
 ---
 
