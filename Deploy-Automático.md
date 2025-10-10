@@ -321,6 +321,7 @@ Os testes foram realizados em ambiente Linux (Docker Compose), com o Locust simu
 | **AWS (EC2)** | m5.xlarge (4 vCPU / 16 GB) | r5.xlarge (4 vCPU / 32 GB) | US$ 300–400 | Alta confiabilidade e escalabilidade |
 | **Contabo (Cloud VPS)** | VPS 30 (8 vCPU / 24 GB) | VPS 40 (8 vCPU / 30 GB) | € 40–50 (~R$ 250–300) | Melhor custo-benefício, desempenho consistente |
 | **DigitalOcean / Linode / Vultr** | 4 vCPU / 8 GB | 4 vCPU / 16 GB | US$ 60–100 | Boa alternativa intermediária, suporte simples |
+| **Snowflake (Data Warehouse)** | 4 vCPU / 8 GB | Cloud SQL Engine (on demand) | US$ 50–150 (uso sob demanda) | Ideal para consultas analíticas (OLAP), armazenamento escalável e integração com ETL |
 
 > 💡 *Recomendação:* iniciar em ambiente **Contabo** (ou similar) para prototipagem e testes de carga real, migrando para **AWS** apenas quando houver crescimento expressivo (>2000 usuários simultâneos).
 
