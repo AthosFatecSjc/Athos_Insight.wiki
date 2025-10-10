@@ -307,7 +307,7 @@ Os testes foram realizados em ambiente Linux (Docker Compose), com o Locust simu
 
 | Função | Recurso | Configuração Sugerida | Observações |
 |--------|----------|----------------------|--------------|
-| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 4 vCPUs, 8–16 GB RAM, SSD NVMe 80–100 GB | Ideal para 2000 usuários simultâneos; permite autoscaling. |
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 4 vCPUs, 8–16 GB RAM, SSD NVMe 80–100 GB | Ideal para 50 usuários simultâneos; permite autoscaling. |
 | **Servidor Banco (OLTP + integração Snowflake)** | Memória otimizada | 4 vCPUs, 16–32 GB RAM, SSD NVMe 100–200 GB | Recomendado isolamento do banco OLTP. |
 | **Sistema Operacional** | Linux (Ubuntu Server 22.04 LTS) | Docker + Compose | Padronização de deploys e isolamento de serviços. |
 | **Rede / Segurança** | VPC interna + HTTPS | Certificados SSL + firewall | Reduz latência e melhora segurança de dados. |
