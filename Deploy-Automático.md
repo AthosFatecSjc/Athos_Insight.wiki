@@ -311,8 +311,8 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 
 | Função | Recurso | Configuração Sugerida | Observações |
 |--------|----------|------------------------|--------------|
-| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 2 vCPUs / 4–8 GB RAM / SSD 60–80 GB | Baseado nos testes T2 (estável até 30 usuários). |
-| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | 2 vCPUs / 8–16 GB RAM / SSD 100 GB | OLTP isolado, integra com Snowflake via ETL diário. |
+| **Servidor App (Django + Gunicorn + Nginx)** | Compute otimizado | 2 vCPUs / 6 GB RAM / SSD 60–80 GB | Baseado nos testes T2 (estável até 30 usuários). |
+| **Servidor Banco (PostgreSQL + integração Snowflake)** | Memória otimizada | 2 vCPUs / 8 GB RAM / SSD 100 GB | OLTP isolado, integra com Snowflake via ETL diário. |
 | **Ambiente Consolidado (VM Local)** | Docker Compose (App + PostgreSQL + ETL) | 4 vCPUs / 8 GB RAM / 100 GB SSD | Executa todo o stack em uma única VM local ou desktop. |
 | **Sistema Operacional** | Ubuntu Server 22.04 LTS | Docker + Compose | Padronização e isolamento do ambiente. |
 | **Rede / Segurança** | Host-only + HTTPS opcional | Firewall local + proxy reverso (Nginx) | Ideal para desenvolvimento e testes offline. |
