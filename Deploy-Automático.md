@@ -320,8 +320,9 @@ Para sustentar o crescimento até **2000 usuários (1 ano)** e **10000 usuários
 ### 💰 Estimativa de Custo Mensal – Operação mínima (2 vCPU para App e 2 vCPU para Banco)
 
 | Provedor | Servidor App | Servidor Banco | Valor Mensal (R$) | Valor Anual (R$) | Observações |
-|-----------|---------------|----------------|--------------------|------------------|--------------|
-| **Azure (Free Tier)** | B1s (1 vCPU / 1 GB RAM / 30 GB SSD) | PostgreSQL Basic (250 MB) | **R$ 0,00** | **R$ 0,00** | Ideal para teste e MVP, suporta até ~15 usuários. |
+|:---|:---|:---|:---|:---|:---|
+| **Azure (Free Tier) - Opção VM/VM** | B2ats v2 (2 vCPU / 1 GiB RAM) | B2pts v2 (2 vCPU / 1 GiB RAM) | **R$ 0,00** | **R$ 0,00** | Duas VMs gratuitas com 2 vCPUs separadas (App + Banco). **Atenção:** 1 GiB de RAM por VM é baixo para S.O. + Carga. |
+| **Azure (Free Tier) - Opção VM/PaaS** | B2ats v2 (2 vCPU / 1 GiB RAM) | **PostgreSQL/MySQL Flexible B1MS** (1 vCPU / **2 GiB RAM** / **32 GB** SSD) | **R$ 0,00** | **R$ 0,00** | **Recomendada:** O banco de dados como serviço (PaaS) tem o dobro de RAM (2 GiB) e mais armazenamento, otimizando o desempenho do banco. |
 | **Hostinger (KVM 2)** | 2 vCPU / 8 GB RAM / 100 GB NVMe | 2 vCPU / 8 GB RAM / 100 GB NVMe | **R$ 77,98/mês** | **R$ 935,76/ano** | Melhor custo-benefício para operação leve. |
 | **AWS (EC2)** | t4g.small (2 vCPU / 2 GB RAM / 30 GB EBS) | r5.large (2 vCPU / 16 GB RAM / 50 GB EBS) | **R$ 212/mês** | **R$ 2.544/ano** | Alta confiabilidade e escalabilidade. |
 | **Snowflake (Data Warehouse)** | — | Plano Always Free (10 GB + 400 créditos) | **R$ 0,00** | **R$ 0,00** | Usado para ETL e consultas analíticas leves. |
