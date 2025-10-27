@@ -32,7 +32,7 @@ Fluxo geral:
 
 ## ⚙️ Integração Contínua (CI/CD)
 
-# CI/CD Pipeline - Validação de Commits e Pull Requests
+## CI/CD Pipeline - Validação de Commits e Pull Requests
 
 Este repositório utiliza dois pipelines principais de CI (Continuous Integration) configurados no GitHub Actions:  
 um para validação de commits em branches de tarefa e outro para validação de Pull Requests direcionados para os ramos principais de desenvolvimento e release.
