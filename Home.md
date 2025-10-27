@@ -141,7 +141,7 @@ Ao final da execução, o pipeline:
 
 ---
 
-## Fluxo Resumido
+### Fluxo Resumido
 
 | Etapa | Gatilho | Objetivo | Ferramentas Principais | Resultado |
 |-------|----------|-----------|------------------------|------------|
@@ -150,7 +150,7 @@ Ao final da execução, o pipeline:
 
 ---
 
-## Conclusão
+### Conclusão
 
 A combinação dos dois pipelines garante:
 - Commits sempre testados antes de integração;
