@@ -30,16 +30,16 @@ Fluxo geral:
 
 ---
 
-# ⚙️ Integração Contínua (CI/CD)
+## ⚙️ Integração Contínua (CI/CD)
 
-## CI/CD Pipeline - Validação de Commits e Pull Requests
+### CI/CD Pipeline - Validação de Commits e Pull Requests
 
 Este repositório utiliza dois pipelines principais de CI (Continuous Integration) configurados no GitHub Actions:  
 um para validação de commits em branches de tarefa e outro para validação de Pull Requests direcionados para os ramos principais de desenvolvimento e release.
 
 ---
 
-## Estrutura de Branches
+### Estrutura de Branches
 
 O fluxo de versionamento segue a seguinte convenção:
 
@@ -49,17 +49,17 @@ O fluxo de versionamento segue a seguinte convenção:
 
 ---
 
-## 1. Commit Validation
+#### 1. Commit Validation
 
 **Arquivo:** `.github/workflows/commit-validation.yml`  
 **Gatilho:**  
 Executa automaticamente ao realizar push em qualquer branch que siga o padrão `ATHOS-*`.
 
-### Objetivo
+#### Objetivo
 Garantir que cada commit submetido em uma branch de tarefa esteja funcional e não quebre a base de código.  
 Esse pipeline realiza validações rápidas, permitindo que o desenvolvedor tenha feedback imediato.
 
-### Etapas do Pipeline
+#### Etapas do Pipeline
 
 1. **Configuração do ambiente**
    - Utiliza o sistema operacional `ubuntu-latest`.
@@ -80,7 +80,7 @@ Esse pipeline realiza validações rápidas, permitindo que o desenvolvedor tenh
 6. **Execução de testes unitários**
    - Roda `python manage.py test` para garantir que os testes não falhem após o commit.
 
-### Resultado Esperado
+###### Resultado Esperado
 Ao final da execução, o pipeline garante que o commit:
 - está com a sintaxe válida;
 - segue os padrões de lint definidos;
@@ -89,7 +89,7 @@ Ao final da execução, o pipeline garante que o commit:
 
 ---
 
-## 2. PR Validation
+### 2. PR Validation
 
 **Arquivo:** `.github/workflows/pr-validation.yml`  
 **Gatilho:**  
@@ -97,11 +97,11 @@ Executa automaticamente ao abrir ou atualizar um Pull Request direcionado para a
 - `develop`
 - `release`
 
-### Objetivo
+##### Objetivo
 Executar uma análise completa antes que o código seja mesclado.  
 Este pipeline atua como uma barreira de qualidade, garantindo que apenas código revisado e seguro seja integrado.
 
-### Etapas do Pipeline
+#### Etapas do Pipeline
 
 1. **Configuração do ambiente**
    - Utiliza `ubuntu-latest` com as versões Python `3.12` e `3.13`.
@@ -123,7 +123,7 @@ Este pipeline atua como uma barreira de qualidade, garantindo que apenas código
 6. **Upload de artefatos**
    - Envia os relatórios de cobertura (`coverage.xml`) e segurança (`bandit-report.json`) como artefatos do GitHub Actions.
 
-### Variáveis de Ambiente
+#### Variáveis de Ambiente
 O pipeline utiliza variáveis seguras configuradas nos *secrets* do repositório, como:
 - `SECRET_KEY`
 - `JIRA_BASE_URL`
@@ -132,7 +132,7 @@ O pipeline utiliza variáveis seguras configuradas nos *secrets* do repositório
 
 Essas variáveis garantem a execução segura dos testes e integrações externas.
 
-### Resultado Esperado
+#### Resultado Esperado
 Ao final da execução, o pipeline:
 - valida a qualidade e segurança do código;
 - executa todos os testes com cobertura;
