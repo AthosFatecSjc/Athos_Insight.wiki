@@ -49,7 +49,7 @@ O fluxo de versionamento segue a seguinte convenção:
 
 ---
 
-#### 1. Commit Validation
+### 1. Commit Validation
 
 **Arquivo:** `.github/workflows/commit-validation.yml`  
 **Gatilho:**  
@@ -97,7 +97,7 @@ Executa automaticamente ao abrir ou atualizar um Pull Request direcionado para a
 - `develop`
 - `release`
 
-##### Objetivo
+#### Objetivo
 Executar uma análise completa antes que o código seja mesclado.  
 Este pipeline atua como uma barreira de qualidade, garantindo que apenas código revisado e seguro seja integrado.
 
