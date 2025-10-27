@@ -80,7 +80,7 @@ Esse pipeline realiza validações rápidas, permitindo que o desenvolvedor tenh
 6. **Execução de testes unitários**
    - Roda `python manage.py test` para garantir que os testes não falhem após o commit.
 
-###### Resultado Esperado
+#### Resultado Esperado
 Ao final da execução, o pipeline garante que o commit:
 - está com a sintaxe válida;
 - segue os padrões de lint definidos;
