@@ -32,10 +32,131 @@ Fluxo geral:
 
 ## ⚙️ Integração Contínua (CI/CD)
 
-### 🔧 CI
+# CI/CD Pipeline - Validação de Commits e Pull Requests
 
-* Ferramenta: **GitHub Actions** (ou outra definida).
-* Pipelines básicos: build, lint, testes.
+Este repositório utiliza dois pipelines principais de CI (Continuous Integration) configurados no GitHub Actions:  
+um para validação de commits em branches de tarefa e outro para validação de Pull Requests direcionados para os ramos principais de desenvolvimento e release.
+
+---
+
+## Estrutura de Branches
+
+O fluxo de versionamento segue a seguinte convenção:
+
+- **ATHOS-\***: branch de tarefa individual. Cada desenvolvedor cria uma branch para sua task.
+- **develop**: branch principal de integração. As tarefas aprovadas são integradas aqui.
+- **release**: branch de preparação para versão. Código consolidado e pronto para ir à produção.
+
+---
+
+## 1. Commit Validation
+
+**Arquivo:** `.github/workflows/commit-validation.yml`  
+**Gatilho:**  
+Executa automaticamente ao realizar push em qualquer branch que siga o padrão `ATHOS-*`.
+
+### Objetivo
+Garantir que cada commit submetido em uma branch de tarefa esteja funcional e não quebre a base de código.  
+Esse pipeline realiza validações rápidas, permitindo que o desenvolvedor tenha feedback imediato.
+
+### Etapas do Pipeline
+
+1. **Configuração do ambiente**
+   - Utiliza o sistema operacional `ubuntu-latest`.
+   - Configura as versões Python `3.12` e `3.13` para garantir compatibilidade.
+
+2. **Instalação de dependências**
+   - Atualiza o `pip` e instala todos os pacotes definidos no `requirements.txt`.
+
+3. **Verificação de sintaxe**
+   - Compila todos os arquivos `.py` para garantir ausência de erros de sintaxe.
+
+4. **Análise estática com Pylint (Django)**
+   - Executa o `pylint` com suporte ao Django para verificar a qualidade e padronização do código.
+
+5. **Aplicação de migrações**
+   - Executa `python manage.py migrate` utilizando um banco SQLite em memória, simulando o ambiente de execução.
+
+6. **Execução de testes unitários**
+   - Roda `python manage.py test` para garantir que os testes não falhem após o commit.
+
+### Resultado Esperado
+Ao final da execução, o pipeline garante que o commit:
+- está com a sintaxe válida;
+- segue os padrões de lint definidos;
+- aplica migrações corretamente;
+- passa em todos os testes unitários.
+
+---
+
+## 2. PR Validation
+
+**Arquivo:** `.github/workflows/pr-validation.yml`  
+**Gatilho:**  
+Executa automaticamente ao abrir ou atualizar um Pull Request direcionado para as branches:
+- `develop`
+- `release`
+
+### Objetivo
+Executar uma análise completa antes que o código seja mesclado.  
+Este pipeline atua como uma barreira de qualidade, garantindo que apenas código revisado e seguro seja integrado.
+
+### Etapas do Pipeline
+
+1. **Configuração do ambiente**
+   - Utiliza `ubuntu-latest` com as versões Python `3.12` e `3.13`.
+
+2. **Instalação de dependências**
+   - Atualiza o `pip` e instala pacotes do `requirements.txt`.
+
+3. **Análise estática com Pylint**
+   - Executa o `pylint` com suporte ao Django, validando o padrão e a qualidade do código.
+
+4. **Verificação de segurança com Bandit**
+   - Analisa o código em busca de vulnerabilidades comuns de segurança.
+   - Gera um relatório `bandit-report.json` com o resultado da análise.
+
+5. **Execução de testes e cobertura**
+   - Executa os testes unitários com `coverage` para medir a cobertura de código.
+   - Gera o relatório `coverage.xml` com os resultados.
+
+6. **Upload de artefatos**
+   - Envia os relatórios de cobertura (`coverage.xml`) e segurança (`bandit-report.json`) como artefatos do GitHub Actions.
+
+### Variáveis de Ambiente
+O pipeline utiliza variáveis seguras configuradas nos *secrets* do repositório, como:
+- `SECRET_KEY`
+- `JIRA_BASE_URL`
+- `JIRA_USER`
+- `JIRA_TOKEN`
+
+Essas variáveis garantem a execução segura dos testes e integrações externas.
+
+### Resultado Esperado
+Ao final da execução, o pipeline:
+- valida a qualidade e segurança do código;
+- executa todos os testes com cobertura;
+- disponibiliza relatórios detalhados como artefatos da execução;
+- impede o merge caso alguma validação falhe.
+
+---
+
+## Fluxo Resumido
+
+| Etapa | Gatilho | Objetivo | Ferramentas Principais | Resultado |
+|-------|----------|-----------|------------------------|------------|
+| **Commit Validation** | push em `ATHOS-*` | Verificação rápida de commits | Pylint, Django Test, SQLite | Feedback imediato para o dev |
+| **PR Validation** | PR para `develop` ou `release` | Validação completa antes do merge | Pylint, Bandit, Coverage | Garantia de qualidade e segurança |
+
+---
+
+## Conclusão
+
+A combinação dos dois pipelines garante:
+- Commits sempre testados antes de integração;
+- Código validado em múltiplas versões do Python;
+- Padronização e segurança contínua do projeto;
+- Facilidade para rastrear e corrigir falhas ainda na fase de desenvolvimento.
 
 ### 📦 Deploy Automático
 
