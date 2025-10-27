@@ -30,7 +30,7 @@ Fluxo geral:
 
 ---
 
-## ⚙️ Integração Contínua (CI/CD)
+# ⚙️ Integração Contínua (CI/CD)
 
 ## CI/CD Pipeline - Validação de Commits e Pull Requests
 
