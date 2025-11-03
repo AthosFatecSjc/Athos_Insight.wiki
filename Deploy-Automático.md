@@ -1,7 +1,5 @@
 # Aplicação Django (Athos Insight)
 
-## Visão Geral
-
 Este documento descreve a implementação do processo de **Integração Contínua (CI)** e **Deploy Contínuo (CD)** da aplicação Django **Athos Insight**, que utiliza **PostgreSQL**, **Docker** e **Azure VM**.
 
 O objetivo principal é **automatizar o ciclo de build, validação e entrega**, garantindo deploys seguros, reproduzíveis e com o mínimo de intervenção manual.
@@ -13,7 +11,7 @@ O pipeline foi estruturado para contemplar dois ambientes:
 
 ---
 
-## 2️⃣ Ferramentas e Tecnologias
+## Ferramentas e Tecnologias
 
 | Categoria                    | Ferramenta                    | Função                                                             |
 | ---------------------------- | ----------------------------- | ------------------------------------------------------------------ |
@@ -62,7 +60,7 @@ Arquivo:
 
 **Gatilho:**
 
-* Executado automaticamente em **pushs nas branches `develop` ou `release`** (após merge aprovado pela CI).
+* Executado automaticamente em **pushs nas branch `release`** (após merge aprovado pela CI).
 
 **Objetivo:** realizar o *deploy contínuo* no ambiente Azure sem intervenção manual.
 **Etapas principais:**
