@@ -1,158 +1,116 @@
-* **Dev (desenvolvimento)** → rodando localmente com `docker-compose`
-* **Produção** → atualizado pelo pipeline somente quando você criar uma **release/tag** no GitHub.
+#  Implementação de Pipeline de CI/CD – Aplicação Django (Athos Insight)
+
+## 1️⃣ Visão Geral
+
+Este documento descreve a implementação do processo de **Integração Contínua (CI)** e **Deploy Contínuo (CD)** da aplicação Django **Athos Insight**, que utiliza **PostgreSQL**, **Docker** e **Azure VM**.
+
+O objetivo principal é **automatizar o ciclo de build, validação e entrega**, garantindo deploys seguros, reproduzíveis e com o mínimo de intervenção manual.
+
+O pipeline foi estruturado para contemplar dois ambientes:
+
+* **Desenvolvimento (Dev):** executado localmente com `docker-compose`.
+* **Produção (Prod):** atualizado automaticamente via **pipeline de CD** sempre que há merge nas branches **`develop`** ou **`release`**.
 
 ---
 
-### Implementação de Pipeline de CI/CD para Aplicação Django com PostgreSQL
+## 2️⃣ Ferramentas e Tecnologias
+
+| Categoria                    | Ferramenta                    | Função                                                             |
+| ---------------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| **Controle de Versão**       | Git + GitHub                  | Armazenamento do código-fonte e gatilho para pipelines.            |
+| **Automação CI/CD**          | GitHub Actions                | Orquestra todo o fluxo de integração e deploy.                     |
+| **Empacotamento e Execução** | Docker + Docker Compose       | Criação e orquestração de containers (Django + PostgreSQL + Cron). |
+| **Infraestrutura**           | Azure Virtual Machine (Linux) | Ambiente de produção persistente com rede e volumes configurados.  |
+| **Registro de Imagens**      | Docker Hub                    | Armazena e versiona as imagens geradas automaticamente.            |
 
 ---
 
-### 1. Visão Geral
+## 3️⃣ Estrutura do Pipeline
 
-Este documento detalha a implementação do pipeline de **Integração Contínua (CI)** e **Deploy Contínuo (CD)** para a aplicação **Django**.
-O objetivo é automatizar o processo de build, teste e deploy, garantindo entregas mais rápidas, seguras e com menos intervenção manual.
+O pipeline foi dividido em **duas etapas independentes, mas integradas logicamente**:
 
-O pipeline foi configurado para suportar **dois ambientes**:
+### 🔹 Etapa 1 – Integração Contínua (CI)
 
-* **Desenvolvimento (Dev):** executado localmente via `docker-compose`.
-* **Produção (Prod):** atualizado automaticamente apenas quando uma *release/tag* é criada no GitHub.
+Arquivos:
 
----
+* `.github/workflows/commit-validation.yml`
+* `.github/workflows/PR-validation.yml`
 
-### 2. Ferramentas e Tecnologias
+**Gatilhos:**
 
-A automação foi construída utilizando as seguintes ferramentas:
+* `commit-validation.yml` → executado a cada *push* em branches `ATHOS-**` (features).
+* `PR-validation.yml` → executado em *Pull Requests* para `develop` ou `release`.
 
-* **Sistema de Controle de Versão**
+**Objetivo:** validar a qualidade e segurança do código antes da integração.
+**Etapas principais:**
 
-  * **Ferramenta:** Git + GitHub
-  * **Função:** Armazena o código-fonte da aplicação e dispara o pipeline de CI/CD.
+* Instalação de dependências e configuração Python;
+* Verificação de sintaxe (`py_compile`);
+* Análise estática (`pylint`);
+* Verificação de segurança (`bandit`);
+* Execução de testes unitários com `coverage` e upload de relatórios.
 
-* **Ferramenta de Automação de Pipeline (CI/CD)**
-
-  * **Ferramenta:** GitHub Actions
-  * **Função:** Orquestra todas as etapas do processo, desde build até deploy.
-
-* **Ambiente de Execução**
-
-  * **Ambiente:** Docker (containers para Django e PostgreSQL).
-  * **Detalhes:**
-
-    * Aplicação rodando em **Python 3.11+**
-    * Banco de dados **PostgreSQL 13+**
-
-* **Tecnologias de Empacotamento**
-
-  * **Tecnologia:** Docker + Docker Compose
-  * **Função:** Criação de imagens e orquestração de containers.
+**Resultado:** o código só pode ser integrado (merge) após aprovação de todas as validações automáticas.
 
 ---
 
-### 3. Fluxo de Trabalho do Pipeline (CI/CD)
+### 🔹 Etapa 2 – Deploy Contínuo (CD)
 
-O pipeline segue duas etapas principais:
+Arquivo:
 
-#### 🔹 Etapa 1 – Integração Contínua (CI)
+* `.github/workflows/deploy.yml`
 
-Disparada a cada **push na branch `realease`**:
+**Gatilho:**
 
-1. **Build**
+* Executado automaticamente em **pushs nas branches `develop` ou `release`** (após merge aprovado pela CI).
 
-   * Instala dependências do projeto (`pip install -r requirements.txt`).
-   * Resultado: ambiente preparado para execução.
+**Objetivo:** realizar o *deploy contínuo* no ambiente Azure sem intervenção manual.
+**Etapas principais:**
 
-2. **Testes Automatizados**
+1. **Versão automática:** gera tag incremental (`v1.0.0 + run_number`).
+2. **Build da imagem Docker:** cria a imagem atualizada da aplicação.
+3. **Push para Docker Hub:** envia as versões `latest` e `versionada`.
+4. **Deploy remoto via SSH:**
 
-   * Executa testes unitários do Django (`python manage.py test`).
-   * Resultado: validação de que o código é funcional.
+   * Conecta na VM Azure usando `appleboy/ssh-action`;
+   * Atualiza o repositório, baixa a nova imagem e recria os containers (`docker compose up -d`);
+   * Executa migrações e carga inicial de ETL;
+   * Lista os containers ativos.
 
----
-
-#### 🔹 Etapa 2 – Deploy Contínuo (CD)
-
-Disparada **somente quando for criada uma release/tag no GitHub**:
-
-1. **Empacotamento (Docker)**
-
-   * Cria imagem Docker da aplicação (`docker build -t app-django:latest .`).
-
-2. **Deploy**
-
-   * Atualiza produção usando `docker-compose`:
-
-     ```bash
-     docker-compose down
-     docker-compose up -d --build
-     ```
-   * Resultado: versão em produção atualizada.
+**Resultado:** nova versão publicada automaticamente na produção, sem ação manual.
 
 ---
 
-### 4. Configuração Técnica
+## 4️⃣ Justificativa Técnica da Separação (CI x CD)
 
-#### Arquivo de Configuração do Pipeline (`.github/workflows/ci-cd.yml`)
+> A equipe optou por manter **pipelines de CI e CD em arquivos distintos** por motivos técnicos e organizacionais.
+> Embora atuem de forma integrada, cada fluxo tem objetivos e responsabilidades específicas:
 
-```yaml
-name: CI/CD Django
+> * O **CI** foca na **qualidade e integridade do código**, executando testes, lint, segurança e cobertura antes da integração.
+> * O **CD** é responsável pelo **deploy automatizado**, cuidando do empacotamento da aplicação e atualização do ambiente produtivo na Azure VM.
 
-on:
-  push:
-    branches:
-      - main
-  release:
-    types: [published]   # CD só dispara em releases/tags
+> Essa abordagem segue boas práticas de **DevOps modular**, pois:
 
-jobs:
-  ci:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:13
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: app_db
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
+> * Reduz o tempo das execuções (CI não precisa subir ambiente);
+> * Facilita a manutenção (cada fluxo pode ser ajustado sem afetar o outro);
+> * Mantém clara a separação de responsabilidades;
+> * Ainda assim, ambos estão **encadeados logicamente**: o CD só é acionado após o código ser validado e integrado pela CI.
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+> Portanto, mesmo separados fisicamente, o fluxo é **um pipeline CI/CD completo**, culminando em **Continuous Deployment real** — a aplicação é atualizada automaticamente no ambiente Azure sempre que há merge estável nas branches principais.
 
-      - name: Set up Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: "3.10"
+---
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+## 5️⃣ Fluxo Simplificado do Pipeline
 
-      - name: Run migrations
-        run: python manage.py migrate
-
-      - name: Run tests
-        run: python manage.py test
-
-  cd:
-    runs-on: ubuntu-latest
-    needs: ci
-    if: github.event_name == 'release'   # Deploy só roda em release
-    steps:
-      - name: Deploy to Production
-        run: |
-          ssh user@server "
-            cd /var/www/app &&
-            git pull origin main &&
-            docker-compose down &&
-            docker-compose up -d --build
-          "
+```mermaid
+flowchart LR
+    A["Dev local (docker-compose)"] -->|Push feature| B[":gear: CI - Commit Validation"]
+    B -->|Pull Request| C[":test_tube: CI - PR Validation"]
+    C -->|Merge para develop/release| D[":rocket: CD - Deploy"]
+    D --> E[":whale: Build da Imagem Docker"]
+    E --> F[":package: Push para Docker Hub"]
+    F --> G[":cloud: Deploy Automático via SSH (Azure VM)"]
+    G --> H[":globe_with_meridians: Aplicação Django + PostgreSQL em produção"]
 ```
 
 ---
