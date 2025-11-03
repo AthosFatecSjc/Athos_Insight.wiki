@@ -1,6 +1,6 @@
-#  Implementação de Pipeline de CI/CD – Aplicação Django (Athos Insight)
+# Aplicação Django (Athos Insight)
 
-## 1️⃣ Visão Geral
+## Visão Geral
 
 Este documento descreve a implementação do processo de **Integração Contínua (CI)** e **Deploy Contínuo (CD)** da aplicação Django **Athos Insight**, que utiliza **PostgreSQL**, **Docker** e **Azure VM**.
 
