@@ -170,8 +170,34 @@ A combinação dos dois pipelines garante:
 
 ### ✅ QA
 
-* Processo de validação antes do deploy.
-* Critérios de aprovação de release.
+O QA (Quality Assurance), ou Garantia de Qualidade, dentro de um processo DevOps, deixa de ser uma etapa isolada ao final do desenvolvimento e passa a assumir um papel contínuo, colaborativo e integrado a todo o ciclo de vida do software. Essa mudança representa uma transformação cultural e metodológica essencial, em que a qualidade deixa de ser responsabilidade apenas do time de testes e passa a ser um compromisso compartilhado por toda a equipe.
+A qualidade deve estar presente do início ao fim do processo, refletindo no código, nas cerimônias, na colaboração entre os times e na responsabilidade individual de cada integrante.
+
+Como avaliamos nossa evolução na qualidade?
+Através de métricas que mostram potencial risco e nossa evolução para atingir a qualidade em todos os aspectos.
+
+Ferramentas para Métricas
+
+* Jira
+* Github Actions
+* SonarQube
+
+Quais métricas usamos?
+
+## Média por Sprint
+
+| Sprint     | Número de Histórias| Aguardando Review | Em Andamento |
+|------------|------------------:|------------------:|-------------:|
+| Sprint 1   | 3                 | 13 horas          | 13 dias      |
+| Sprint 2   | 6                 | 9 horas           | 12 dias      |
+| Sprint 3   | 7                 | 8 horas           | 7 dias       |
+
+
+## Média por Tarefa
+
+
+
+
 
 ---
 
