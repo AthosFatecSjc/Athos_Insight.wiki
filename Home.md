@@ -192,6 +192,15 @@ Quais métricas usamos?
 | Sprint 2   | 6                 | 9 horas           | 12 dias      |
 | Sprint 3   | 7                 | 8 horas           | 7 dias       |
 
+
+## Média por Tarefa - Todas as Sprints
+
+| Número de Tarefas| A Fazer | Aguardando Merge| Aguardando Review| Em Andamento |
+|------------------|---------|-----------------|------------------|--------------|
+| 94               | 11 dias | 11 horas        | 2 dias           | 3 dias       |
+
+
+
 ## SonarQube
 
 | Sprint     | Cobertura de Teste | Issues | Duplicação |
