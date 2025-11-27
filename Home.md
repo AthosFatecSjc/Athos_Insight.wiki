@@ -167,7 +167,7 @@ A combinação dos dois pipelines garante:
 
 * Tipos de testes: Unitário, Integração, Aceitação.
 * Ferramentas: Jest, JUnit, Postman, etc.
-
+___
 ### ✅ QA
 
 O QA (Quality Assurance), ou Garantia de Qualidade, dentro de um processo DevOps, deixa de ser uma etapa isolada ao final do desenvolvimento e passa a assumir um papel contínuo, colaborativo e integrado a todo o ciclo de vida do software. Essa mudança representa uma transformação cultural e metodológica essencial, em que a qualidade deixa de ser responsabilidade apenas do time de testes e passa a ser um compromisso compartilhado por toda a equipe.
@@ -192,11 +192,23 @@ Quais métricas usamos?
 | Sprint 2   | 6                 | 9 horas           | 12 dias      |
 | Sprint 3   | 7                 | 8 horas           | 7 dias       |
 
+## SonarQube
 
-## Média por Tarefa
+| Sprint     | Cobertura de Teste | Issues | Duplicação |
+|------------|--------------------:|-------:|-----------:|
+| Sprint 1   | 2%                  | 63     | 0.33%      |
+| Sprint 2   | 40%                 | 31     | 0.3%       |
+| Sprint 3   | 83.52%              | 1      | 0.23%      |
 
 
 
+## Média de Participação da Equipe em Reuniões
+
+| Sprint     |% Participação     |
+|------------|------------------:|
+| Sprint 1   | 95                | 
+| Sprint 2   | 70                | 
+| Sprint 3   | 75                | 
 
 
 ---
