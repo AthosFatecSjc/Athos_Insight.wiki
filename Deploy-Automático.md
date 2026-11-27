@@ -584,6 +584,104 @@ Atividades:
 - Processamentos independentes da API.
 - Melhor controle de falhas e reexecuções.
 
+## 5.3. Google Cloud Run Jobs — processamento do worker
+
+O worker de processamento do EnerSight possui execução acionada e não exige funcionamento contínuo.
+
+Com base no planejamento operacional, estima-se que o processamento principal dos dados tenha duração de aproximadamente 15 minutos e seja executado uma vez a cada três meses.
+
+Esse comportamento favorece a utilização do Google Cloud Run Jobs, permitindo que o ambiente computacional seja provisionado somente durante a execução da tarefa.
+
+### Configuração estimada
+
+| Parâmetro | Valor |
+|---|---|
+| Serviço | Google Cloud Run Jobs |
+| CPU | 1 vCPU |
+| Memória | 512 MiB |
+| Duração estimada | 15 minutos |
+| Frequência | Uma execução a cada 3 meses |
+| Execuções anuais | 4 |
+| Modelo de cobrança | Por tempo de execução |
+| Instâncias permanentes | Não necessárias |
+
+A configuração de 1 vCPU e 512 MiB será utilizada como referência inicial, devendo ser validada por testes de desempenho e consumo de memória.
+
+### Funcionamento proposto
+
+1. Uma solicitação ou evento inicia o processamento.
+2. O Cloud Run Jobs inicia o contêiner do worker.
+3. O worker realiza a coleta e o processamento dos dados.
+4. Os dados são validados e normalizados.
+5. Os resultados são armazenados no PostgreSQL.
+6. A execução é finalizada e os recursos computacionais são liberados.
+
+Esse modelo evita manter uma instância permanentemente ativa para executar uma tarefa que ocorre apenas trimestralmente.
+
+### Estimativa de custo por execução
+
+Considerando 15 minutos de execução, equivalentes a 900 segundos:
+
+**CPU:**
+
+```text
+900 segundos × 1 vCPU × US$ 0,000018
+= US$ 0,0162
+```
+
+**Memória:**
+
+```text
+900 segundos × 0,5 GiB × US$ 0,000002
+= US$ 0,0009
+```
+
+**Custo bruto estimado por execução:**
+
+```text
+US$ 0,0162 + US$ 0,0009
+= US$ 0,0171
+```
+
+### Projeção anual
+
+| Período | Execuções | Custo bruto |
+|---|---:|---:|
+| 3 meses | 1 | US$ 0,0171 |
+| 6 meses | 2 | US$ 0,0342 |
+| 9 meses | 3 | US$ 0,0513 |
+| 12 meses | 4 | US$ 0,0684 |
+
+O custo bruto anual estimado é de aproximadamente US$ 0,07.
+
+### Aplicação da franquia gratuita
+
+O Cloud Run Jobs possui uma franquia mensal de:
+
+| Recurso | Franquia mensal |
+|---|---:|
+| CPU | 240.000 vCPU-segundos |
+| Memória | 450.000 GiB-segundos |
+
+Uma execução trimestral consome aproximadamente:
+
+- 900 vCPU-segundos.
+- 450 GiB-segundos.
+
+Esse consumo representa uma pequena parcela da franquia mensal.
+
+Consequentemente, considerando que a conta de faturamento ainda possua créditos disponíveis, o custo efetivo esperado do worker será de US$ 0,00.
+
+Caso a franquia tenha sido consumida por outros projetos ou serviços da mesma conta, será aplicado o custo correspondente ao consumo excedente.
+
+### Benefício financeiro
+
+A utilização do Cloud Run Jobs permite executar o processamento somente quando necessário, evitando manter recursos computacionais ligados durante os intervalos entre as execuções.
+
+Essa estratégia é adequada ao perfil operacional informado para o EnerSight, no qual o processamento principal ocorre trimestralmente.
+
+Fonte oficial: https://cloud.google.com/run/pricing
+
 ## Fase 6 — Migração do CI/CD
 
 **Objetivo:** substituir o deploy atual por SSH e envio de JAR por publicação de imagens de contêiner.
